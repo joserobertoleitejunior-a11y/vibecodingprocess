@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /ferramentas/
+Disallow: /admin
+Disallow: /previa/
+Disallow: /conta/
+
+Sitemap: https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/sitemap.xml
