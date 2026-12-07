@@ -20,8 +20,11 @@ export function iniciarMenu({ naIndex = Boolean(document.getElementById('criar')
   menu.hidden = true;
   menu.innerHTML = `
     <a href="${ancora('#inicio')}">Início</a>
+    <a href="${ancora('#servicos')}">Serviços</a>
     <a href="${ancora('#criar')}" data-criar>Criar meu site</a>
     <a href="${ancora('#projetos')}">Meus projetos</a>
+    <a href="${ancora('#perguntas')}">Dúvidas</a>
+    <a href="jogos.html">VCP Arcade · jogos em letras</a>
     <a href="${zap}" target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
     <hr>
     <div class="menu-leis">

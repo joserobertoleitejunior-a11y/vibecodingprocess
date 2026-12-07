@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VCP Arcade · jogos feitos só de letras</title>
+<meta name="description" content="Samurai 3D visto de cima, Cobrinha, Quebra-blocos, Voo, Blocos, Invasores, Pong e Areia: jogos desenhados só com letras pela Vibe Coding Process. Jogue no celular ou no computador.">
+<meta name="theme-color" content="#080808">
+<link rel="canonical" href="https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/jogos.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Vibe Coding Process">
+<meta property="og:title" content="VCP Arcade · jogos feitos só de letras">
+<meta property="og:description" content="Um samurai em 3D e sete clássicos desenhados só com letras. Bata o recorde e desafie um amigo.">
+<meta property="og:url" content="https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/jogos.html">
+<meta property="og:image" content="https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/assets/img/arcade.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&display=swap">
+<link rel="stylesheet" href="assets/css/site.css">
+<style>
+  .arcade-topo { padding: clamp(28px, 5vw, 56px) 0 clamp(16px, 3vw, 24px); }
+  .arcade-topo h1 { margin: 0; }
+  .arcade-topo .lead { max-width: 60ch; }
+  .arcade-palco { padding-bottom: clamp(36px, 6vw, 72px); }
+  @media (min-width: 900px) and (min-height: 760px) { .arcade-palco .arc-tela { aspect-ratio: auto; height: min(68vh, 680px); } }
+  .arcade-sobre { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; }
+  .arcade-sobre div { border: 1px solid var(--linha); border-radius: 16px; padding: 16px; }
+  .arcade-sobre b { display: block; font-family: var(--f-rotulo); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ouro-claro); margin-bottom: 4px; }
+  .arcade-sobre span { color: var(--creme-2); font-size: 0.94rem; line-height: 1.45; }
+  @media (max-width: 760px) { .arcade-sobre { grid-template-columns: minmax(0, 1fr); } }
+
+  /* modo vitrine (jogos.html?vitrine): só a tela do jogo, para gravar a tela ou passar num telão */
+  body.modo-vitrine { background: #000; overflow: hidden; }
+  body.modo-vitrine .topo, body.modo-vitrine .arcade-topo, body.modo-vitrine .arcade-sobre, body.modo-vitrine .chamada-final, body.modo-vitrine .rodape { display: none; }
+  body.modo-vitrine .arcade-palco { padding: 0; }
+  body.modo-vitrine .arcade-palco > .miolo { max-width: none; padding: 0; }
+  body.modo-vitrine .arc { position: fixed; inset: 0; max-width: none; border: 0; border-radius: 0; padding: 0; background: #000; box-shadow: none; }
+  body.modo-vitrine .arc-topo, body.modo-vitrine .arc-hud, body.modo-vitrine .arc-pad, body.modo-vitrine .arc-menu, body.modo-vitrine .arc-fim, body.modo-vitrine .arc-pausa { display: none !important; }
+  body.modo-vitrine .arc-tela { position: absolute; inset: 0; aspect-ratio: auto; height: auto; border: 0; border-radius: 0; }
+  .vitrine-faixa { display: none; }
+  body.modo-vitrine .vitrine-faixa { display: flex; position: fixed; left: 0; right: 0; z-index: 5; justify-content: center; pointer-events: none; padding: 0 16px; text-align: center; }
+  body.modo-vitrine .vitrine-faixa.cima { top: max(18px, env(safe-area-inset-top)); }
+  body.modo-vitrine .vitrine-faixa.baixo { bottom: max(18px, env(safe-area-inset-bottom)); }
+  .vitrine-faixa span { font-family: var(--f-rotulo); font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; font-size: clamp(12px, 2.2vw, 18px); color: var(--ouro-claro); background: rgba(0, 0, 0, 0.62); border: 1px solid rgba(201, 168, 76, 0.45); border-radius: 999px; padding: 8px 16px; }
+  body.modo-vitrine.sem-faixas .vitrine-faixa { display: none; }
+  body.modo-vitrine .arc-aviso { top: max(74px, calc(env(safe-area-inset-top) + 64px)); }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="miolo">
+    <div class="marca-bloco">
+      <button type="button" class="cubo-menu" id="botao-cubo" aria-label="Menu"><span class="mini-cubo" aria-hidden="true"><span class="cena"><i class="face f1"></i><i class="face f2"></i><i class="face f3"></i><i class="face f4"></i><i class="face f5"></i><i class="face f6"></i></span></span></button>
+      <a class="marca" href="./" aria-label="Vibe Coding Process, início"><b>Vibe Coding<span>Process</span></b></a>
+    </div>
+    <nav class="topo-nav" aria-label="Seções">
+      <a href="./#servicos">Serviços</a>
+      <a href="./#projetos">Projetos</a>
+      <a href="./">Voltar ao site</a>
+    </nav>
+    <a class="bt bt-ouro bt-mini" href="./#criar">Criar meu site</a>
+  </div>
+</header>
+
+<main id="conteudo">
+  <section class="arcade-topo">
+    <div class="miolo">
+      <p class="rotulo">VCP Arcade</p>
+      <h1 class="titulo">Jogos feitos <em>só de letras.</em></h1>
+      <p class="lead">Um samurai em 3D e sete clássicos desenhados inteiros com letras, do jeito que a gente programa: com IA e capricho. Jogue no celular ou no computador, bata o recorde e desafie um amigo.</p>
+    </div>
+  </section>
+
+  <section class="arcade-palco" aria-label="Arcade">
+    <div class="miolo">
+      <div id="vcp-arcade" class="arc" aria-label="VCP Arcade"><p class="arc-carregando mono">carregando o arcade…</p></div>
+      <div class="arcade-sobre">
+        <div><b>Samurai</b><span>Visto de cima, em 3D. Corte os bugs com a katana e arremesse pedras. Cada onda fica mais difícil.</span></div>
+        <div><b>Sete clássicos</b><span>Cobrinha, Quebra-blocos, Voo, Blocos, Invasores, Pong e Areia. Tudo em letras.</span></div>
+        <div><b>Como jogar</b><span>No computador: setas ou WASD e espaço. No celular: os botões aparecem na tela. P pausa.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faixa chamada-final">
+    <div class="miolo estreito">
+      <h2 class="titulo">Gostou? A gente faz <em>o seu site</em> com o mesmo capricho.</h2>
+      <p class="lead">Não quer fazer sozinho? Nos contrate. Somos a Vibe Coding Process: sites, apps e conteúdo com IA para o comércio de Itapetininga e região.</p>
+      <div class="hero-acoes">
+        <a class="bt bt-ouro bt-grande" href="./#criar">Criar meu site</a>
+        <a class="bt bt-zap bt-grande" data-zap="Olá, Jose Roberto! Joguei o VCP Arcade e quero um site." href="./#criar">WhatsApp</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="vitrine-faixa cima" aria-hidden="true"><span>VCP Arcade · jogo feito só de letras</span></div>
+<div class="vitrine-faixa baixo" aria-hidden="true"><span>@vibecodingprocess</span></div>
+
+<footer class="rodape">
+  <div class="miolo">
+    <span>© 2026 Vibe Coding Process · Itapetininga – SP</span>
+    <span class="rodape-links"><a href="./">Site</a> · <a href="https://www.instagram.com/vibecodingprocess/" target="_blank" rel="noopener noreferrer">Instagram</a></span>
+    <span class="legais"><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a> · <a href="exclusao-de-dados.html">Exclusão de dados</a></span>
+  </div>
+</footer>
+
+<script type="module">
+  import { linkWhatsApp } from './assets/js/config.js';
+  import { iniciarMenu } from './assets/js/menu.js';
+  import { criarArcade } from './assets/js/arcade/arcade.js';
+
+  document.querySelectorAll('[data-zap]').forEach((a) => {
+    const href = linkWhatsApp(a.dataset.zap);
+    if (href) { a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+  });
+  iniciarMenu({ naIndex: false });
+
+  // jogos.html?vitrine            -> o Samurai joga sozinho, tela cheia, com as faixas da marca
+  // jogos.html?vitrine=cubo       -> só o cubo da Vibe girando em letras (abertura de vídeo)
+  // &zoom=1.8  aproxima a câmera · &letra=10  tamanho das letras · &faixas=0  esconde as faixas · #cobrinha abre um jogo direto
+  const q = new URLSearchParams(location.search);
+  const vitrine = q.has('vitrine') ? (q.get('vitrine') || 'samurai') : null;
+  if (vitrine) {
+    document.body.classList.add('modo-vitrine');
+    if (q.get('faixas') === '0') document.body.classList.add('sem-faixas');
+  }
+  const raiz = document.getElementById('vcp-arcade');
+  // na vitrine as letras crescem com a tela (cerca de 80 colunas na largura de um Reels), e o fundo fica mais quieto
+  const largura916 = Math.min(innerWidth, innerHeight * 0.5625);
+  const opVitrine = { vitrine: true, zoom: Number(q.get('zoom')) || 1.5, fundo: 0.45, celula: Number(q.get('letra')) || Math.max(6, Math.round(largura916 / 80)) };
+  criarArcade(raiz, vitrine ? opVitrine : {})
+    .then((a) => {
+      window.__arcade = a;
+      const pedido = vitrine && vitrine !== 'cubo' ? vitrine : location.hash.slice(1);
+      const id = pedido === 'cacabugs' ? 'samurai' : pedido;
+      const i = a.jogos.findIndex((j) => j.id === id);
+      if (i >= 0) a.iniciar(i);
+    })
+    .catch((e) => { raiz.innerHTML = '<p class="arc-carregando mono">Este aparelho não conseguiu abrir o arcade (WebGL indisponível). Tente em outro navegador.</p>'; console.error(e); });
+</script>
+</body>
+</html>
