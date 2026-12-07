@@ -3,6 +3,7 @@ Allow: /
 Disallow: /ferramentas/
 Disallow: /admin
 Disallow: /previa/
+Disallow: /previas/
 Disallow: /conta/
 
 Sitemap: https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/sitemap.xml
