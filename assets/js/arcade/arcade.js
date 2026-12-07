@@ -146,7 +146,13 @@ export async function criarArcade(raiz, opcoes = {}) {
   const dom = montarDom(raiz, som, unico);
   await prepararFonte();
   const toqueGrosso = window.matchMedia('(pointer: coarse)').matches;
-  const letras = criarLetras(dom.letras, { celula: opcoes.celula ?? (toqueGrosso ? 5 : 6), fundo: opcoes.fundo ?? 0.8, corFundo: [0.36, 0.28, 0.1] });
+  // tamanho da letra acompanha a tela: ~110 colunas no computador, ~60 no celular (antes eram 177: pequeno demais)
+  let celulaManual = opcoes.celula ?? null;
+  const celulaAuto = () => {
+    const W = dom.letras.clientWidth || raiz.clientWidth || 800;
+    return Math.max(5, Math.min(12, Math.round(W / (toqueGrosso || W < 640 ? 60 : 110))));
+  };
+  const letras = criarLetras(dom.letras, { celula: celulaManual ?? celulaAuto(), fundo: opcoes.fundo ?? 0.35, corFundo: [0.36, 0.28, 0.1] });
   const fonte = dom.cru;
   const ctx = fonte.getContext('2d');
   const entrada = criarEntrada();
@@ -177,7 +183,7 @@ export async function criarArcade(raiz, opcoes = {}) {
     get fps() { return fps; },
     get ferramenta() { return ferramenta; },
     get demo() { return Boolean(opcoes.vitrine); },
-    get zoom() { return opcoes.zoom ?? 1; },
+    get zoom() { return opcoes.zoom ?? jogoAtual?.zoom ?? 1; },
     pontuar(n) { pontos += n; },
     get pontos() { return pontos; },
     vidas(n) { vidas = n; },
@@ -255,6 +261,7 @@ export async function criarArcade(raiz, opcoes = {}) {
     cena = { w: tam.w, h: tam.h };
     pontos = 0; vidas = null; api.aviso('');
     entrada.zerar();
+    letras.definirLuz(jogoAtual.luz || {});
     montarPad(jogoAtual);
     instancia = jogoAtual.criar(api);
     estado = 'jogando';
@@ -268,7 +275,7 @@ export async function criarArcade(raiz, opcoes = {}) {
 
   function voltarMenu() {
     instancia?.destruir?.();
-    estado = 'menu'; jogoAtual = null; instancia = null; cena = cenaMenu();
+    estado = 'menu'; jogoAtual = null; instancia = null; cena = cenaMenu(); letras.definirLuz({});
     dom.menu.hidden = unico; dom.intro.hidden = !unico; dom.pausa.hidden = true; dom.fim.hidden = true; dom.pad.hidden = true; dom.ferramentas.hidden = true;
     if (unico) montarIntro();
     dom.nome.textContent = unico ? lista[0].nome : 'escolha um jogo'; dom.dica.textContent = ''; api.aviso('');
@@ -315,8 +322,8 @@ export async function criarArcade(raiz, opcoes = {}) {
     else if (a === 'extra') opcoes.botaoFim?.acao?.();
     else if (a === 'desafiar') desafiar();
     else if (a === 'som') { const m = som.alternar(); som.acordar(); b.textContent = m ? 'som: off' : 'som: on'; b.setAttribute('aria-pressed', String(!m)); }
-    else if (a === 'menor') letras.definirCelula(Math.max(4, letras.celula - 1));
-    else if (a === 'maior') letras.definirCelula(Math.min(12, letras.celula + 1));
+    else if (a === 'menor') { celulaManual = Math.max(4, letras.celula - 1); letras.definirCelula(celulaManual); }
+    else if (a === 'maior') { celulaManual = Math.min(16, letras.celula + 1); letras.definirCelula(celulaManual); }
     else if (a === 'cru') { mostrarCru = !mostrarCru; dom.cru.hidden = !mostrarCru; b.setAttribute('aria-pressed', String(mostrarCru)); b.textContent = mostrarCru ? 'com letras' : 'sem letras'; posicionarCru(); }
     else if (a === 'cheia') { const f = raiz.requestFullscreen || raiz.webkitRequestFullscreen; if (document.fullscreenElement) document.exitFullscreen?.(); else f?.call(raiz)?.catch?.(() => {}); }
   });
@@ -382,7 +389,11 @@ export async function criarArcade(raiz, opcoes = {}) {
     if (!mostrarCru) return;
     Object.assign(dom.cru.style, { left: vista.x + 'px', top: vista.y + 'px', width: vista.w + 'px', height: vista.h + 'px' });
   }
-  const ro = new ResizeObserver(() => { letras.redimensionar(); calcularVista(); posicionarCru(); });
+  const ro = new ResizeObserver(() => {
+    if (celulaManual === null && celulaAuto() !== letras.celula) letras.definirCelula(celulaAuto());
+    else letras.redimensionar();
+    calcularVista(); posicionarCru();
+  });
   ro.observe(dom.letras);
 
   /* ----- pausa automática fora da tela ----- */

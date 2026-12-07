@@ -24,6 +24,8 @@ uniform float uFundo;
 uniform float uBorda;
 uniform vec3 uCorFundo;
 uniform vec4 uOnda[4];
+uniform float uGanho;
+uniform float uLimiar;
 
 float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float ruido(vec2 p){
@@ -32,6 +34,12 @@ float ruido(vec2 p){
 }
 vec3 amostra(vec2 uv){ return texture2D(uFonte, uv).rgb; }
 float forca(vec3 c){ return max(c.r, max(c.g, c.b)); }
+// curva de luz: o que está abaixo do limiar vira fundo; o resto é clareado (cena escura fica legível)
+float tom(float x){
+  float v = clamp((x - uLimiar) / (1.0 - uLimiar), 0.0, 1.0);
+  float k = 2.2 * uGanho;
+  return (1.0 - exp(-v * k)) / (1.0 - exp(-k));
+}
 
 void main(){
   vec2 cel = floor(gl_FragCoord.xy / uCel);
@@ -52,27 +60,37 @@ void main(){
     vec3 bl = amostra(t + vec2(-d.x,  d.y));
     vec3 br = amostra(t + vec2( d.x,  d.y));
     cor = c0 * 0.4 + (tl + tr + bl + br) * 0.15;
-    float v = forca(cor);
-    float ftl = forca(tl), ftr = forca(tr), fbl = forca(bl), fbr = forca(br);
+    float bruto = forca(cor);
+    float v = tom(bruto);
+    float ftl = tom(forca(tl)), ftr = tom(forca(tr)), fbl = tom(forca(bl)), fbr = tom(forca(br));
     float gx = (ftr + fbr) - (ftl + fbl);
     float gy = (ftl + ftr) - (fbl + fbr);
     float mag = length(vec2(gx, gy));
-    float nivel = clamp(pow(v, 0.85), 0.0, 0.999);
+    // a partir do nível 3: o desenho nunca vira só pontinhos e vírgulas
+    float nivel = clamp(0.1 + 0.9 * v, 0.0, 0.999);
     indice = floor(nivel * uN);
-    if (uBorda > 0.5 && mag > 0.55 && v > 0.12 && v < 0.92) {
+    if (uBorda > 0.5 && mag > 0.6 && v > 0.08 && v < 0.9) {
       float ang = atan(gy, gx) + 1.5707963;
       float a = mod(ang, 3.14159265) / 3.14159265;
       float dir = floor(mod(a * 4.0 + 0.5, 4.0));
       indice = uN + dir;
     }
-    vec3 matiz = cor / max(v, 0.001);
-    cor = matiz * (0.55 + 0.6 * v);
-    base = v * 0.07;
-    if (v < 0.03) {
-      float r = ruido(cel * 0.35 + vec2(0.0, uTempo * 0.4));
-      float pontos = step(0.96, hash(cel + floor(uTempo * 0.5))) * 0.1 * uFundo;
-      indice = floor(clamp(r * 0.045 * uFundo + pontos, 0.0, 0.2) * uN);
-      cor = uCorFundo * 1.4;
+    vec3 matiz = cor / max(bruto, 0.001);
+    float cinza = dot(matiz, vec3(0.299, 0.587, 0.114));
+    matiz = clamp(mix(vec3(cinza), matiz, 1.15), 0.0, 1.0);
+    // a letra sai sempre clara: a intensidade escolhe a letra, a cor mantém o brilho
+    cor = matiz * (0.8 + 0.35 * v);
+    base = v * 0.06;
+    if (bruto <= uLimiar) {
+      if (bruto > uLimiar * 0.7) {
+        // quase preto: um mapa bem fraco do chão, só com pontos
+        indice = 1.0;
+        cor = matiz * 0.24;
+      } else {
+        float pontos = step(0.992, hash(cel + floor(uTempo * 0.5))) * 0.12 * uFundo;
+        indice = floor(clamp(pontos, 0.0, 0.2) * uN);
+        cor = uCorFundo * 1.2;
+      }
       base = 0.0;
     }
   } else {
@@ -90,7 +108,7 @@ void main(){
         extra += o.w * 0.6 * exp(-dist * dist / 60.0) * exp(-idade * 3.0);
       }
     }
-    float nivel = clamp(n * n * 0.55 * uFundo + extra * 0.75, 0.0, 0.999);
+    float nivel = clamp(n * n * 0.4 * uFundo + extra * 0.75, 0.0, 0.999);
     indice = floor(nivel * uN);
     cor = mix(uCorFundo, vec3(1.0, 0.82, 0.42), clamp(extra * 1.4, 0.0, 1.0)) * (0.7 + extra);
   }
@@ -137,7 +155,7 @@ function desenharAtlas(cw, ch, n) {
 
 /**
  * @param {HTMLCanvasElement} canvas tela de saída (WebGL)
- * @param {{celula?: number, fundo?: number, corFundo?: number[], bordas?: boolean}} opcoes
+ * @param {{celula?: number, fundo?: number, corFundo?: number[], bordas?: boolean, ganho?: number, limiar?: number}} opcoes
  */
 export function criarLetras(canvas, opcoes = {}) {
   const gl = canvas.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false, preserveDrawingBuffer: !!opcoes.preservar });
@@ -155,7 +173,7 @@ export function criarLetras(canvas, opcoes = {}) {
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const U = {};
-  for (const nome of ['uFonte', 'uAtlas', 'uCel', 'uVista', 'uN', 'uTotal', 'uTempo', 'uFundo', 'uBorda', 'uCorFundo', 'uOnda']) U[nome] = gl.getUniformLocation(prog, nome);
+  for (const nome of ['uFonte', 'uAtlas', 'uCel', 'uVista', 'uN', 'uTotal', 'uTempo', 'uFundo', 'uBorda', 'uCorFundo', 'uOnda', 'uGanho', 'uLimiar']) U[nome] = gl.getUniformLocation(prog, nome);
 
   const texFonte = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
@@ -229,14 +247,18 @@ export function criarLetras(canvas, opcoes = {}) {
     gl.uniform1f(U.uBorda, opcoes.bordas === false ? 0 : 1);
     gl.uniform3f(U.uCorFundo, corFundo[0], corFundo[1], corFundo[2]);
     gl.uniform4fv(U.uOnda, ondas);
+    gl.uniform1f(U.uGanho, opcoes.ganho ?? 1);
+    gl.uniform1f(U.uLimiar, opcoes.limiar ?? 0.03);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   function definirCelula(px) { celulaCss = px; redimensionar(); }
   function definirFundo(f) { opcoes.fundo = f; }
+  /** Luz da cena: ganho clareia o desenho; limiar diz o que é escuro demais e vira fundo. */
+  function definirLuz({ ganho = 1, limiar = 0.03 } = {}) { opcoes.ganho = ganho; opcoes.limiar = limiar; }
 
   redimensionar();
-  return { desenhar, redimensionar, definirCelula, definirFundo, onda, info, get celula() { return celulaCss; }, gl };
+  return { desenhar, redimensionar, definirCelula, definirFundo, definirLuz, onda, info, get celula() { return celulaCss; }, gl };
 }
 
 /** Espera a fonte das letras carregar antes de montar o atlas. */
