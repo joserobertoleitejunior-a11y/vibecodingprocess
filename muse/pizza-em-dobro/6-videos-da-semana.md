@@ -62,7 +62,7 @@ Reels recentes (12 analisados), alcance × curtidas:
 | **2 por R$ 80** | Bauru, Portuguesa, Bacon, Franqueijo, Toscana, 4 Queijos |
 | **2 por R$ 85** | Atum, Peperone, Peito de Peru, 5 Queijos, Franqueijo Piry, Franqueijo Cheddar, Frambacon, Toscana Piry, Toscana Cheddar, Lombo, Brócolis com Bacon |
 
-Preço unitário (pizza grande): R$ 33,99 · R$ 37,99 · R$ 40,99 · R$ 45,99 (mesmas quatro faixas). **Pizza doce R$ 40,99 · calzone doce R$ 35,99.** Borda recheada: Catupiry ou Cheddar +R$ 10; Mussarela, Presunto, Tampinha ou Chocolate +R$ 15. Bebidas: Coca-Cola 1,5 L e Fanta 1,5 L R$ 13,99; Kuat 2 L e Tubaína 2 L R$ 10,99.
+Preço unitário (pizza grande, **sempre redondo, sem ,99**): R$ 34 · R$ 38 · R$ 41 · R$ 46 (mesmas quatro faixas). **Pizza doce R$ 41 · calzone doce R$ 36.** Borda recheada: Catupiry ou Cheddar +R$ 10; Mussarela, Presunto, Tampinha ou Chocolate +R$ 15. Bebidas: Coca-Cola 1,5 L e Fanta 1,5 L R$ 14; Kuat 2 L e Tubaína 2 L R$ 11.
 **Entrega grátis a partir de 3 pizzas.** Retirada no balcão: grátis. Pagamento: Pix, cartão, dinheiro.
 
 ## 5) Ficha técnica (todos os vídeos)
@@ -94,8 +94,8 @@ Preço unitário (pizza grande): R$ 33,99 · R$ 37,99 · R$ 40,99 · R$ 45,99 (m
 
 ### QUINTA — "Quinta doce" (fechar a noite com pizza doce)
 - **Gancho:** queijo/chocolate escorrendo em câmera lenta + "E A SOBREMESA?".
-- **Narração (voz feminina B):** "Já pediu a salgada? Agora fecha a noite com doce. Pizza doce por quarenta reais e noventa e nove, ou calzône doce por trinta e cinco e noventa e nove. Brigadeiro, confete, prestígio, romeu e julieta. Peça pelo Uatsápi ou pelo site!"
-- **Texto na tela:** "PIZZA DOCE R$ 40,99" · "CALZONE DOCE R$ 35,99" · "BRIGADEIRO · CONFETE · PRESTÍGIO · ROMEU E JULIETA".
+- **Narração (voz feminina B):** "Já pediu a salgada? Agora fecha a noite com doce. Pizza doce por quarenta e um reais, ou calzône doce por trinta e seis reais. Brigadeiro, confete, prestígio, romeu e julieta. Peça pelo Uatsápi ou pelo site!"
+- **Texto na tela:** "PIZZA DOCE R$ 41" · "CALZONE DOCE R$ 36" · "BRIGADEIRO · CONFETE · PRESTÍGIO · ROMEU E JULIETA".
 - **Imagens:** **precisa de clipes/fotos reais de pizza doce e calzone doce** (ver pendências, seção 9). Sem material real, usar o gancho gráfico + a foto da fachada, não inventar comida.
 - **Estilo:** quente, câmera lenta, close macro, tons marrom/dourado. Música suave tipo lo-fi.
 
@@ -150,7 +150,7 @@ Para cada dia: `ter-2por65.mp4`, `qua-3toques.mp4`, `qui-doce.mp4`, `sex-familia
 ## 11) Checklist de qualidade (conferir antes de entregar)
 
 - [ ] Duração ≤ 25 s e nada importante nas zonas de interface.
-- [ ] Preço e lista de sabores batem com a seção 4.
+- [ ] Preço e lista de sabores batem com a seção 4 (preços redondos: nunca escrever ,99).
 - [ ] Nenhuma menção a broto, esfiha ou "todos os dias".
 - [ ] Sem comida gerada por IA e sem foto da internet.
 - [ ] Voz diferente da do dia anterior; pronúncia certa de cômbo, bêicon, catupiri, Uatsápi, Pics.
