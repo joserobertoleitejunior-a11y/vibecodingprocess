@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Vibe Coding Process — Links</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#0a0a0b;
+        --graphite:#141416;
+        --graphite-2:#1c1c1f;
+        --line:#2a2a2e;
+        --gold:#d9b45a;
+        --gold-soft:#e8cc7e;
+        --gold-dim:rgba(217,180,90,.16);
+        --text:#f5f1e6;
+        --muted:#a8a29a;
+        --radius:18px;
+      }
+      *{box-sizing:border-box}
+      html,body{margin:0;padding:0}
+      body{
+        background:
+          radial-gradient(700px 380px at 50% -80px, rgba(217,180,90,.14), transparent 65%),
+          var(--bg);
+        color:var(--text);
+        font-family:"IBM Plex Sans", system-ui, -apple-system, Segoe UI, sans-serif;
+        min-height:100vh;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], a{ -webkit-tap-highlight-color: transparent; }
+      .wrap{max-width:520px;margin:0 auto;padding:28px 18px 40px}
+      /* Header */
+      .profile{text-align:center;padding:10px 0 6px}
+      .avatar{
+        width:92px;height:92px;margin:0 auto 16px;border-radius:50%;
+        display:flex;align-items:center;justify-content:center;
+        background:linear-gradient(145deg,#232326,#101012);
+        border:2px solid var(--gold);
+        box-shadow:0 0 0 6px var(--gold-dim), 0 18px 40px rgba(0,0,0,.5);
+        font-family:"Outfit",sans-serif;font-weight:800;font-size:32px;letter-spacing:.02em;color:var(--gold);
+      }
+      .name{font-family:"Outfit",sans-serif;font-size:30px;line-height:1.05;font-weight:800;margin:0;letter-spacing:-.01em}
+      .name span{color:var(--gold)}
+      .role{margin:8px auto 0;max-width:340px;color:var(--muted);font-size:15px;line-height:1.45}
+      .badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+      .badge{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-soft);border:1px solid rgba(217,180,90,.35);background:rgba(217,180,90,.07);padding:7px 11px;border-radius:999px}
+      .cube-row{display:flex;align-items:center;gap:12px;margin:26px 4px 18px}
+      .cube-row::before,.cube-row::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent, rgba(217,180,90,.5), transparent)}
+      .cube{width:11px;height:11px;background:var(--gold);transform:rotate(45deg);flex:none;box-shadow:0 0 12px rgba(217,180,90,.55)}
+      .hint{text-align:center;color:var(--muted);font-size:13.5px;margin:0 0 18px;line-height:1.5}
+      .hint strong{color:var(--text);font-weight:600}
+      /* Links */
+      .links{display:flex;flex-direction:column;gap:12px}
+      .link-card{
+        display:flex;align-items:stretch;gap:0;
+        background:linear-gradient(180deg,var(--graphite-2),var(--graphite));
+        border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+      }
+      .link-main{
+        flex:1;display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;
+        padding:16px 6px 16px 16px;min-height:76px;min-width:0;
+      }
+      .link-main:active{background:rgba(217,180,90,.06)}
+      .icon{
+        width:50px;height:50px;flex:none;border-radius:14px;
+        display:flex;align-items:center;justify-content:center;
+        background:#0f0f10;border:1px solid rgba(217,180,90,.35);color:var(--gold);
+      }
+      .icon svg{width:26px;height:26px}
+      .texts{min-width:0;flex:1}
+      .title{font-family:"Outfit",sans-serif;font-weight:700;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .desc{color:var(--muted);font-size:13.5px;line-height:1.35;margin-top:3px}
+      .arrow{color:var(--gold);flex:none;padding-right:4px}
+      .arrow svg{width:20px;height:20px;display:block}
+      .copy-btn{
+        flex:none;width:58px;border:0;border-left:1px solid var(--line);
+        background:rgba(255,255,255,.02);color:var(--gold-soft);cursor:pointer;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+        font-family:inherit;font-size:10.5px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
+        min-height:76px;padding:8px 4px;
+      }
+      .copy-btn svg{width:19px;height:19px}
+      .copy-btn:active{background:var(--gold-dim)}
+      .copy-btn.copied{color:#0a0a0b;background:var(--gold)}
+      /* QR */
+      .qr-box{
+        margin-top:22px;border:1.5px dashed rgba(217,180,90,.45);border-radius:var(--radius);
+        background:rgba(217,180,90,.04);padding:20px 18px;text-align:center;
+      }
+      .qr-box h2{font-family:"Outfit",sans-serif;font-size:17px;margin:0 0 6px;font-weight:700}
+      .qr-box p{color:var(--muted);font-size:13.5px;line-height:1.55;margin:0 auto;max-width:380px}
+      .qr-box p strong{color:var(--gold-soft);font-weight:600}
+      #qrcode{display:none;margin:16px auto 4px;width:176px;height:176px;background:#fff;padding:10px;border-radius:12px}
+      #qrcode img,#qrcode canvas{display:block;margin:0 auto}
+      .qr-placeholder{
+        margin:16px auto 4px;width:150px;height:150px;border-radius:12px;
+        border:1px solid var(--line);background:#101012;
+        display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);
+        font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;text-align:center;padding:12px;
+      }
+      .qr-placeholder svg{width:38px;height:38px;color:rgba(217,180,90,.6)}
+      /* NFC note */
+      .nfc-note{
+        margin-top:14px;display:flex;gap:12px;align-items:flex-start;
+        background:var(--graphite);border:1px solid var(--line);border-radius:var(--radius);padding:15px 16px;
+      }
+      .nfc-note svg{width:24px;height:24px;flex:none;color:var(--gold);margin-top:1px}
+      .nfc-note p{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+      .nfc-note p strong{color:var(--text)}
+      footer{text-align:center;color:#6f6a61;font-size:12.5px;line-height:1.6;margin-top:26px;padding:0 10px}
+      footer .gold{color:var(--gold)}
+      /* Toast */
+      .toast{
+        position:fixed;left:50%;bottom:calc(max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)) + 18px);
+        transform:translate(-50%, 16px);opacity:0;pointer-events:none;
+        background:var(--gold);color:#141310;font-weight:700;font-size:14px;
+        padding:12px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.45);
+        transition:opacity .2s ease, transform .2s ease;z-index:20;white-space:nowrap;
+      }
+      .toast.show{opacity:1;transform:translate(-50%,0)}
+      @media (min-width:560px){
+        .wrap{padding-top:44px}
+        .name{font-size:34px}
+        .link-main:hover{background:rgba(217,180,90,.05)}
+        .copy-btn:hover{background:rgba(217,180,90,.12)}
+      }
+      @media (prefers-reduced-motion: reduce){
+        .toast{transition:none}
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="profile">
+        <div class="avatar" aria-hidden="true">◆</div>
+        <h1 class="name">Vibe Coding <span>Process</span></h1>
+        <p class="role">Vibe Coding Process — sites e apps com IA para o comércio de Itapetininga-SP e região</p>
+        <div class="badges">
+          <span class="badge">Itapetininga · SP</span>
+          <span class="badge">PUBLICIDADE</span>
+        </div>
+      </header>
+
+      <div class="cube-row" aria-hidden="true"><span class="cube"></span></div>
+      <p class="hint"><strong>Encostou o celular ou apontou a câmera?</strong><br />Toque em um dos links abaixo para abrir.</p>
+
+      <nav class="links" aria-label="Meus links">
+
+
+        <!-- Instagram Vibe Coding -->
+        <div class="link-card">
+          <a class="link-main" href="https://www.instagram.com/vibecodingprocess/" target="_blank" rel="noopener">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <span class="texts">
+              <span class="title">@vibecodingprocess</span>
+              <span class="desc" style="display:block">Instagram da Vibe Coding — projetos, novidades e conteúdo</span>
+            </span>
+            <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <button class="copy-btn" type="button" data-copy="https://www.instagram.com/vibecodingprocess/" aria-label="Copiar link do Instagram @vibecodingprocess">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <!-- itapecompra vitrine -->
+        <div class="link-card">
+          <a class="link-main" href="https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/vitrine/" target="_blank" rel="noopener">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 4.5h2.2l2.3 11.2a1.8 1.8 0 0 0 1.8 1.5h7.9a1.8 1.8 0 0 0 1.8-1.4L21 8H6"/><circle cx="10" cy="21" r="1.3" fill="currentColor" stroke="none"/><circle cx="18" cy="21" r="1.3" fill="currentColor" stroke="none"/></svg>
+            </span>
+            <span class="texts">
+              <span class="title">itapecompra — Vitrine</span>
+              <span class="desc" style="display:block">Publicidades, ofertas e produtos selecionados</span>
+            </span>
+            <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <button class="copy-btn" type="button" data-copy="https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/vitrine/" aria-label="Copiar link da vitrine itapecompra">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+
+        <!-- Site Vibe Coding -->
+        <div class="link-card">
+          <a class="link-main" href="https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/" target="_blank" rel="noopener">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.5 3.9 5.7 3.9 9.5s-1.3 7-3.9 9.5c-2.6-2.5-3.9-5.7-3.9-9.5S9.4 5 12 2.5Z"/></svg>
+            </span>
+            <span class="texts">
+              <span class="title">Site Vibe Coding Process</span>
+              <span class="desc" style="display:block">Conheça o trabalho e peça um site para o seu negócio</span>
+            </span>
+            <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+          </a>
+          <button class="copy-btn" type="button" data-copy="https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/" aria-label="Copiar link do site Vibe Coding Process">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copiar
+          </button>
+        </div>
+      </nav>
+
+      <section class="qr-box" aria-label="QR Code desta página">
+        <h2>QR Code desta página</h2>
+        <div id="qrcode" aria-hidden="true"></div>
+        <div class="qr-placeholder" id="qrPlaceholder">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><path d="M13.5 13.5h3v3h-3zM18 18h3v3h-3zM21 13.5v.01M13.5 21v.01"/></svg>
+          QR em breve
+        </div>
+        <p id="qrText">Arquivo pronto: assim que esta página for publicada e ganhar sua <strong>URL definitiva</strong>, o QR Code é gerado automaticamente neste espaço — é esse QR que vai para a etiqueta/cartão NFC e para impressão.</p>
+      </section>
+
+      <div class="nfc-note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a8 8 0 0 1 0 7M9.5 6a11.5 11.5 0 0 1 0 12M13 3.5a15 15 0 0 1 0 17"/><path d="M17.5 8.2a6.2 6.2 0 0 1 0 7.6" opacity=".55"/></svg>
+        <p><strong>Como funciona:</strong> grave o endereço desta página numa etiqueta ou cartão NFC. Quem encostar o celular abre esta tela com todos os links — sem digitar nada e sem instalar aplicativo.</p>
+      </div>
+
+      <footer>
+        Vibe Coding Process <span class="gold">◆</span> Itapetininga-SP<br />
+        Toque para abrir · botão ao lado copia o link
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">Link copiado ✓</div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <script>
+      // ===== QR desta página =====
+      // Quando a página for publicada, cole a URL definitiva entre as aspas
+      // abaixo. O QR é gerado automaticamente neste arquivo, sem mudar mais nada.
+      var PAGE_URL = "https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/links/";
+      (function () {
+        if (PAGE_URL && window.QRCode) {
+          var box = document.getElementById('qrcode');
+          new QRCode(box, { text: PAGE_URL, width: 156, height: 156, correctLevel: QRCode.CorrectLevel.M });
+          box.style.display = 'block';
+          document.getElementById('qrPlaceholder').style.display = 'none';
+          document.getElementById('qrText').innerHTML = 'Aponte a câmera do celular para abrir esta página de links.';
+        }
+      })();
+
+      // ===== Copiar link =====
+      (function () {
+        var toast = document.getElementById('toast');
+        var timer = null;
+        function showToast(msg) {
+          toast.textContent = msg;
+          toast.classList.add('show');
+          clearTimeout(timer);
+          timer = setTimeout(function () { toast.classList.remove('show'); }, 1800);
+        }
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast('Link copiado ✓'); }
+          catch (e) { showToast('Não deu para copiar'); }
+          document.body.removeChild(ta);
+        }
+        document.querySelectorAll('.copy-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var url = btn.getAttribute('data-copy');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).then(function () {
+                showToast('Link copiado ✓');
+                btn.classList.add('copied');
+                setTimeout(function () { btn.classList.remove('copied'); }, 1200);
+              }, function () { fallbackCopy(url); });
+            } else { fallbackCopy(url); }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
