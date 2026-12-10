@@ -1,1 +1,8 @@
-{"versionCode": 18, "versionName": "3.1.0", "total": 16226559, "partes": 40, "prefixo": "bilu-310-parte", "sha256": "22f77ab15d2c64d965bef97ac4c7e9a827b2cc2c17b0e9283178e8aaebdad1f7"}
+{
+  "versionCode": 19,
+  "versionName": "3.2.0",
+  "partes": 40,
+  "total": 16226559,
+  "prefixo": "bilu-320-parte",
+  "sha256": "614d00c029d49478db9e68e541f56ac08ab26d16f83e64e14a59e0aca783b368"
+}
