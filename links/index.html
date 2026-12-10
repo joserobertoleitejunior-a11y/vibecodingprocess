@@ -307,14 +307,6 @@ body{background:radial-gradient(800px 420px at 85% -60px,rgba(217,180,90,.20),tr
       <p class="hint"><strong>Encostou o celular ou apontou a câmera?</strong><br />Toque em um dos links abaixo para abrir.</p>
 
       
-      <section class="nfc-zone" aria-label="Cartão NFC deste site">
-        <div class="nfc-rings" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a8 8 0 0 1 0 7M9.5 6a11.5 11.5 0 0 1 0 12M13 3.5a15 15 0 0 1 0 17"/></svg></div>
-        <h2>Local de <span>aproximação</span></h2>
-        <p>Este site aberto pelo app <strong>é o cartão NFC</strong>. Com o NFC ligado e a tela acesa, a outra pessoa <strong>encosta a parte de trás do celular dela na parte de trás deste aparelho</strong> e esta página abre no celular dela.</p>
-        <div><span class="nfc-status" id="nfcStatus"><i></i><span id="nfcStatusText">Verificando o NFC…</span></span></div>
-        <button type="button" class="nfc-btn" id="nfcMainBtn">Ligar o cartão NFC</button>
-        <div class="nfc-msg" id="nfcMsg" role="status" aria-live="polite"></div>
-      </section>
 
       <nav class="links" aria-label="Meus links">
 
@@ -391,6 +383,15 @@ body{background:radial-gradient(800px 420px at 85% -60px,rgba(217,180,90,.20),tr
           </button>
         </div>
       </nav>
+
+      <section class="nfc-zone" aria-label="Cartão NFC deste site">
+        <div class="nfc-rings" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a8 8 0 0 1 0 7M9.5 6a11.5 11.5 0 0 1 0 12M13 3.5a15 15 0 0 1 0 17"/></svg></div>
+        <h2>Local de <span>aproximação</span></h2>
+        <p>Este site aberto pelo app <strong>é o cartão NFC</strong>. Com o NFC ligado e a tela acesa, a outra pessoa <strong>encosta a parte de trás do celular dela na parte de trás deste aparelho</strong> e esta página abre no celular dela.</p>
+        <div><span class="nfc-status" id="nfcStatus"><i></i><span id="nfcStatusText">Verificando o NFC…</span></span></div>
+        <button type="button" class="nfc-btn" id="nfcMainBtn">Ligar o cartão NFC</button>
+        <div class="nfc-msg" id="nfcMsg" role="status" aria-live="polite"></div>
+      </section>
 
       <section class="qr-box" id="qrBox" aria-label="QR Code desta página" hidden>
         <h2>QR Code desta página</h2>
