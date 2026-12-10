@@ -447,7 +447,9 @@ body{background:radial-gradient(800px 420px at 85% -60px,rgba(217,180,90,.20),tr
 (function(){
 var KEY='vcp-private-v1';
 var panel='<div class="private-inner">'+'<div class="panel-top"><h3>Painel <span>do Zé</span></h3><span class="panel-chip">Desbloqueado</span></div>'
-+'<div class="panel-label" style="margin-top:0">Configurações do cartão NFC</div>'
++'<div class="panel-label" style="margin-top:0">Dashboard Vibe</div>'
++'<div id="dashRoot" class="vcp-dash" aria-live="polite"><div class="vd-load" style="display:flex;gap:10px;color:#a8a29a;font-size:13px;padding:10px 2px">Carregando dashboard…</div></div>'
++'<div class="panel-label">Configurações do cartão NFC</div>'
 +'<div class="nfc-rows">'
 +'<div class="nfc-row"><span class="k">Onde você está</span><span class="v" id="cfgWhere">Verificando…</span></div>'
 +'<div class="nfc-row"><span class="k">NFC do celular</span><span class="v" id="cfgNfc">—</span></div>'
@@ -472,13 +474,14 @@ var panel='<div class="private-inner">'+'<div class="panel-top"><h3>Painel <span
 function b64(a){var s='';a.forEach(function(b){s+=String.fromCharCode(b)});return btoa(s)}
 function unb64(s){var bin=atob(s),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a}
 async function derive(pw,salt){var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-var stored=null;try{stored=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+var stored=null,painelKey=null;try{stored=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
 var intro=document.getElementById('privateIntro'),btn=document.getElementById('privateBtn'),p2=document.getElementById('privatePassword2');
 document.querySelectorAll('[data-eye]').forEach(function(b){b.onclick=function(){var i=document.getElementById(b.getAttribute('data-eye'));i.type=i.type==='password'?'text':'password';i.focus();};});
 if(!stored){intro.innerHTML='<strong>Primeiro acesso neste aparelho.</strong> Crie agora a sua senha do painel — é você quem escolhe, ela não fica escrita na página.';btn.textContent='Criar senha e abrir o painel';document.getElementById('privateField2').style.display='block';document.getElementById('privateSteps').style.display='flex';document.getElementById('privateHint').style.display='block';document.getElementById('privateLabel1').textContent='Crie sua senha';document.getElementById('privatePassword').setAttribute('autocomplete','new-password');document.getElementById('privatePassword').placeholder='Mínimo 10 caracteres';}else{intro.innerHTML='Digite sua senha para abrir o painel <strong>neste aparelho</strong>.';}
 var BILU_DOWNLOAD_LIBERADO=true;
 function initBiluDownload(){var b=document.getElementById('biluDownloadBtn'),m=document.getElementById('biluDownloadMsg');if(!b||!BILU_DOWNLOAD_LIBERADO)return;b.disabled=false;b.textContent='Baixar o Bilu 3.2.0';b.onclick=async function(){b.disabled=true;var TOTAL=16226559,PARTES=40;try{var txts=[],total=0;for(var i=1;i<=PARTES;i++){m.textContent='Baixando Bilu… '+Math.round((i-1)/PARTES*100)+'% (parte '+i+' de '+PARTES+')';var txt=null,lastErr=null;for(var t=0;t<3&&txt===null;t++){try{var r=await fetch('../lumi-arquivos/bilu-320-parte'+i+'.txt?v=320',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);txt=(await r.text()).replace(/\s+/g,'');}catch(e){lastErr=e;await new Promise(function(res){setTimeout(res,800*(t+1));});}}if(txt===null)throw new Error('parte '+i+': '+(lastErr&&lastErr.message||'sem conexão'));txts.push(txt);}var bin=atob(txts.join('')),bytes=new Uint8Array(bin.length);for(var j=0;j<bin.length;j+=32768){var end=Math.min(j+32768,bin.length);for(var k=j;k<end;k++)bytes[k]=bin.charCodeAt(k);}var chunks=[bytes];total=bytes.length;if(total!==TOTAL||chunks[0][0]!==80||chunks[0][1]!==75)throw new Error('arquivo incompleto ('+total+' bytes)');var url=URL.createObjectURL(new Blob(chunks,{type:'application/vnd.android.package-archive'}));var a=document.createElement('a');a.href=url;a.download='bilu-3.2.0.apk';a.textContent='Toque aqui para baixar o Bilu 3.2.0';a.className='nfc-btn';a.style.textDecoration='none';b.replaceWith(a);m.textContent='Pronto! Toque no botão dourado acima. Depois abra bilu-3.2.0.apk em Arquivos/Downloads e instale por cima. Se estiver dentro do Instagram, abra esta página no Chrome.';a.click();setTimeout(function(){URL.revokeObjectURL(url);},300000);}catch(e){m.textContent='Falhou: '+e.message+'. Confira a internet e toque em baixar de novo.';b.disabled=false;}};}
-function openPanel(){var box=document.getElementById('privateContent');box.innerHTML=panel;box.classList.add('open');document.getElementById('privateBox').hidden=false;var qr=document.getElementById('qrBox'),note=document.getElementById('nfcNote');if(qr){qr.hidden=false;box.appendChild(qr);}if(note){note.hidden=false;box.appendChild(note);}document.getElementById('privateForm').style.display='none';document.getElementById('privateSteps').style.display='none';if(window.__initNfcPanel)window.__initNfcPanel();initBiluDownload();intro.innerHTML='Painel aberto. Toque em <strong>Bloquear painel</strong> ao terminar.';var l=document.getElementById('privateLock');if(l)l.onclick=function(){location.reload()};var r=document.getElementById('privateReset');if(r)r.onclick=function(){if(confirm('Trocar a senha neste aparelho? Você vai criar uma nova no próximo acesso.')){localStorage.removeItem(KEY);location.reload();}};}
+function carregarDashboard(){var raiz=document.getElementById('dashRoot');if(!raiz)return;var k=painelKey;import('./dashboard/dashboard.js').then(function(m){return m.iniciar(raiz,k);}).catch(function(){raiz.textContent='Não consegui abrir o dashboard agora. Confira a internet, toque em Bloquear painel e abra de novo.';});}
+function openPanel(){var box=document.getElementById('privateContent');box.innerHTML=panel;box.classList.add('open');document.getElementById('privateBox').hidden=false;var qr=document.getElementById('qrBox'),note=document.getElementById('nfcNote');if(qr){qr.hidden=false;box.appendChild(qr);}if(note){note.hidden=false;box.appendChild(note);}document.getElementById('privateForm').style.display='none';document.getElementById('privateSteps').style.display='none';if(window.__initNfcPanel)window.__initNfcPanel();initBiluDownload();carregarDashboard();intro.innerHTML='Painel aberto. Toque em <strong>Bloquear painel</strong> ao terminar.';var l=document.getElementById('privateLock');if(l)l.onclick=function(){location.reload()};var r=document.getElementById('privateReset');if(r)r.onclick=function(){if(confirm('Trocar a senha neste aparelho? Você vai criar uma nova no próximo acesso.')){localStorage.removeItem(KEY);localStorage.removeItem('vcp-dash-v1');localStorage.removeItem('vcp-dash-cache-v1');location.reload();}};}
 document.getElementById('privateForm').addEventListener('submit',async function(e){
 e.preventDefault();var msg=document.getElementById('privateMsg');var pw=document.getElementById('privatePassword').value;msg.textContent='';btn.disabled=true;btn.textContent=stored?'Abrindo…':'Criando sua senha…';
 try{
@@ -486,18 +489,19 @@ if(!stored){
 if(pw.length<10){msg.textContent='Senha curta: use pelo menos 10 caracteres.';btn.disabled=false;btn.textContent='Criar senha e abrir o painel';return}
 if(pw!==p2.value){msg.textContent='As senhas não conferem. Confira e tente de novo.';btn.disabled=false;btn.textContent='Criar senha e abrir o painel';return}
 var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
-var key=await derive(pw,salt);
+var key=await derive(pw,salt);painelKey=key;
 var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,new TextEncoder().encode(panel));
 localStorage.setItem(KEY,JSON.stringify({v:1,iterations:600000,salt:b64(salt),iv:b64(iv),data:b64(new Uint8Array(ct))}));
 openPanel();
 }else{
 var key2=await derive(pw,unb64(stored.salt));
 var plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(stored.iv)},key2,unb64(stored.data));
-new TextDecoder().decode(plain);openPanel();
+new TextDecoder().decode(plain);painelKey=key2;openPanel();
 }
 document.getElementById('privatePassword').value='';p2.value='';msg.textContent='';
 }catch(err){msg.textContent='Senha incorreta. Confira e tente de novo.';btn.disabled=false;btn.textContent=stored?'Entrar no painel':'Criar senha e abrir o painel';}
 });
+if(location.hash==='#dono'){var cx=document.getElementById('privateBox');if(cx){cx.hidden=false;setTimeout(function(){cx.scrollIntoView({block:'start'});var f1=document.getElementById('privatePassword'),fm=document.getElementById('privateForm');if(f1&&fm&&fm.style.display!=='none')f1.focus({preventScroll:true});},350);}}
 })();
 </script><!--PRIVATE-END-->
 <footer>

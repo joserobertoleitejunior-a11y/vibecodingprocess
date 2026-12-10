@@ -37,7 +37,8 @@ export function linkInstagram() {
 }
 
 /**
- * Entrada do dono (login), no fim do menu do cubo. No servidor de verdade o painel mora em /admin e pede a senha (variável ADMIN_TOKEN).
- * Se o site ficar em outro endereço (GitHub Pages, por exemplo), troque por o endereço completo do painel: 'https://seudominio.com.br/admin'.
+ * Entrada do dono (login), no fim do menu do cubo.
+ * No GitHub Pages o painel com senha (e o Dashboard Vibe) mora na página de links: /links/ (o #dono já abre a área do dono).
+ * Com o servidor do robô no ar, o painel dele mora em /admin e pede a senha (variável ADMIN_TOKEN): troque por 'https://seudominio.com.br/admin'.
  */
-export const DONO = { painel: '/admin' };
+export const DONO = { painel: 'https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/links/#dono' };
