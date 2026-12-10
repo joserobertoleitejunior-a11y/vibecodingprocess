@@ -162,6 +162,7 @@
     </div>
     <script>
       (function(){var el=document.getElementById('splash');if(!el)return;
+        if(window.VibeNFC||/[?&]app=1/.test(location.search)){el.remove();return;}
         if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){el.remove();return;}
         setTimeout(function(){el.remove();},1750);})();
     </script>
@@ -186,6 +187,35 @@
 body{background:radial-gradient(800px 420px at 85% -60px,rgba(217,180,90,.20),transparent 60%),radial-gradient(600px 500px at -10% 35%,rgba(217,180,90,.08),transparent 60%),#0a0a0b}
 .link-card{transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
 .link-card:hover{transform:translateY(-2px);border-color:rgba(217,180,90,.55);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+
+/* Zona de aproximacao NFC */
+.nfc-zone{position:relative;margin:18px 0 4px;border:1px solid rgba(217,180,90,.55);border-radius:22px;background:linear-gradient(165deg,#1e1c17,#121214 55%,#0e0e0f);padding:20px 18px;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(232,204,126,.18);text-align:center}
+.nfc-zone::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,#d9b45a 30%,#f3dfa4 50%,#d9b45a 70%,transparent)}
+.nfc-rings{position:relative;width:92px;height:92px;margin:2px auto 10px;display:flex;align-items:center;justify-content:center;color:var(--gold)}
+.nfc-rings svg{width:44px;height:44px;position:relative;z-index:1}
+.nfc-rings::before,.nfc-rings::after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(217,180,90,.55);animation:nfcPulse 2.4s ease-out infinite}
+.nfc-rings::after{animation-delay:1.2s}
+@keyframes nfcPulse{0%{transform:scale(.45);opacity:.9}100%{transform:scale(1);opacity:0}}
+.nfc-zone h2{font-family:Outfit,sans-serif;font-size:19px;margin:0 0 6px;font-weight:800}
+.nfc-zone h2 span{color:var(--gold)}
+.nfc-zone p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 auto;max-width:400px}
+.nfc-zone p strong{color:var(--text)}
+.nfc-status{display:inline-flex;align-items:center;gap:8px;margin:14px auto 0;padding:8px 14px;border-radius:999px;border:1px solid rgba(217,180,90,.4);background:rgba(217,180,90,.07);font-size:12.5px;font-weight:700;color:var(--gold-soft)}
+.nfc-status i{width:9px;height:9px;border-radius:50%;background:#8d877c;flex:none}
+.nfc-status.on i{background:#7ee2a0;box-shadow:0 0 10px rgba(126,226,160,.8)}
+.nfc-status.warn i{background:#eda3a3;box-shadow:0 0 10px rgba(237,163,163,.7)}
+.nfc-btn{display:block;width:100%;margin-top:14px;background:linear-gradient(145deg,#eed28a,#c9a13f);color:#141310;border:0;border-radius:14px;padding:16px 18px;font-family:Outfit,sans-serif;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 14px 30px rgba(201,161,63,.25)}
+.nfc-btn:active{transform:translateY(1px)}
+.nfc-btn.ghost{background:transparent;border:1px solid rgba(217,180,90,.5);color:var(--gold-soft);box-shadow:none;font-size:14px;padding:13px 16px}
+.nfc-msg{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:10px;min-height:16px}
+.nfc-msg strong{color:var(--gold-soft)}
+.nfc-rows{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.nfc-row{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid rgba(217,180,90,.28);background:rgba(217,180,90,.05);border-radius:13px;padding:12px 14px;text-align:left}
+.nfc-row .k{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);flex:none}
+.nfc-row .v{font-family:Outfit,sans-serif;font-weight:700;font-size:13.5px;color:var(--text);text-align:right;word-break:break-all}
+.nfc-row .v.ok{color:#7ee2a0}.nfc-row .v.bad{color:#eda3a3}
+.panel-btns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+@media(prefers-reduced-motion:reduce){.nfc-rings::before,.nfc-rings::after{animation:none;opacity:.35}}
 .private-box{position:relative;margin-top:26px;border:1px solid rgba(217,180,90,.5);border-radius:22px;background:linear-gradient(165deg,#1e1c17 0%,#141416 42%,#0e0e0f 100%);padding:24px 20px 20px;overflow:hidden;box-shadow:0 24px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(232,204,126,.18)}
 .private-box::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,#d9b45a 30%,#f3dfa4 50%,#d9b45a 70%,transparent)}
 .private-box::after{content:"";position:absolute;width:280px;height:280px;border-radius:50%;right:-120px;top:-140px;background:radial-gradient(circle,rgba(217,180,90,.20),transparent 65%);pointer-events:none}
@@ -259,6 +289,16 @@ body{background:radial-gradient(800px 420px at 85% -60px,rgba(217,180,90,.20),tr
 
       <div class="cube-row" aria-hidden="true"><span class="cube"></span></div>
       <p class="hint"><strong>Encostou o celular ou apontou a câmera?</strong><br />Toque em um dos links abaixo para abrir.</p>
+
+      
+      <section class="nfc-zone" aria-label="Cartão NFC deste site">
+        <div class="nfc-rings" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a8 8 0 0 1 0 7M9.5 6a11.5 11.5 0 0 1 0 12M13 3.5a15 15 0 0 1 0 17"/></svg></div>
+        <h2>Local de <span>aproximação</span></h2>
+        <p>Este site aberto pelo app <strong>é o cartão NFC</strong>. Com o NFC ligado e a tela acesa, a outra pessoa <strong>encosta a parte de trás do celular dela na parte de trás deste aparelho</strong> e esta página abre no celular dela.</p>
+        <div><span class="nfc-status" id="nfcStatus"><i></i><span id="nfcStatusText">Verificando o NFC…</span></span></div>
+        <button type="button" class="nfc-btn" id="nfcMainBtn">Ligar o cartão NFC</button>
+        <div class="nfc-msg" id="nfcMsg" role="status" aria-live="polite"></div>
+      </section>
 
       <nav class="links" aria-label="Meus links">
 
@@ -348,7 +388,7 @@ body{background:radial-gradient(800px 420px at 85% -60px,rgba(217,180,90,.20),tr
 
       <div class="nfc-note">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a8 8 0 0 1 0 7M9.5 6a11.5 11.5 0 0 1 0 12M13 3.5a15 15 0 0 1 0 17"/><path d="M17.5 8.2a6.2 6.2 0 0 1 0 7.6" opacity=".55"/></svg>
-        <p><strong>Como funciona:</strong> grave o endereço desta página numa etiqueta ou cartão NFC. Quem encostar o celular abre esta tela com todos os links — sem digitar nada e sem instalar aplicativo.</p>
+        <p><strong>Como funciona:</strong> pelo app da Vibe Coding, este site vira o cartão NFC do celular. Quem encostar o aparelho abre esta tela com todos os links — sem digitar nada. Etiqueta ou cartão físico gravado com este endereço também funciona.</p>
       </div>
 
       
@@ -383,7 +423,28 @@ body{background:radial-gradient(800px 420px at 85% -60px,rgba(217,180,90,.20),tr
 <script>
 (function(){
 var KEY='vcp-private-v1';
-var panel='<div class="private-inner">'+'<div class="panel-top"><h3>Painel <span>do Zé</span></h3><span class="panel-chip">Desbloqueado</span></div>'+'<div class="panel-grid">'+'<div class="panel-card wide"><div class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a8 8 0 0 1 0 7M9.5 6a11.5 11.5 0 0 1 0 12M13 3.5a15 15 0 0 1 0 17"/></svg></div><h4>Cartão NFC</h4><p>App aberto, <strong>NFC ligado e tela acesa</strong>. Encoste a parte de trás do Motorola na parte de trás do outro celular. Sem internet no seu celular, o NFC ainda entrega o endereço — o outro celular precisa de internet para abrir a página.</p></div>'+'<div class="panel-card"><div class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l10 8-5 4V4l5 4L7 16"/></svg></div><h4>Bluetooth</h4><p>Compartilhar envia <strong>link, texto, foto ou arquivo</strong> para aparelho próximo, se o outro aceitar. Não é pagamento.</p></div>'+'<div class="panel-card"><div class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></div><h4>Pagamento</h4><p>Este app <strong>não é maquininha</strong> e não cobra cartão. Para cobrar: link/QR Pix ou maquininha de adquirente.</p></div>'+'<div class="panel-card wide"><div class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/></svg></div><h4>Botões do app</h4><p><strong>Salvar página</strong> troca o link que o NFC entrega · <strong>Abrir</strong> são atalhos · <strong>Gravar etiqueta</strong> copia o link para um cartão físico · <strong>Configurações</strong> abre o NFC do Android.</p></div>'+'</div>'+'<div class="panel-label">Atalhos rápidos</div>'+'<div class="private-links"><a href="https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/vitrine/" target="_blank" rel="noopener">itapecompra <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/" target="_blank" rel="noopener">Vibe Coding <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="https://www.instagram.com/vibecodingprocess/" target="_blank" rel="noopener">@vibecodingprocess <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="https://www.instagram.com/ze.sk8/" target="_blank" rel="noopener">@ze.sk8 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>'+'<div class="private-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L2.8 20h18.4Z"/><path d="M12 10v4.5M12 17.4v.01"/></svg><span><strong>Não guarde aqui</strong> Pix, senha de banco, documento ou dado de cliente. Site estático não é cofre.</span></div>'+'<div class="panel-actions"><button type="button" class="lock-btn" id="privateLock">Bloquear painel</button><button type="button" class="reset-btn" id="privateReset">Trocar senha</button></div></div>';
+var panel='<div class="private-inner">'+'<div class="panel-top"><h3>Painel <span>do Zé</span></h3><span class="panel-chip">Desbloqueado</span></div>'
++'<div class="panel-label" style="margin-top:0">Configurações do cartão NFC</div>'
++'<div class="nfc-rows">'
++'<div class="nfc-row"><span class="k">Onde você está</span><span class="v" id="cfgWhere">Verificando…</span></div>'
++'<div class="nfc-row"><span class="k">NFC do celular</span><span class="v" id="cfgNfc">—</span></div>'
++'<div class="nfc-row"><span class="k">Cartão do app</span><span class="v" id="cfgCard">—</span></div>'
++'<div class="nfc-row"><span class="k">Link que o NFC entrega</span><span class="v" id="cfgUrl">—</span></div>'
++'</div>'
++'<div class="panel-btns">'
++'<button type="button" class="nfc-btn" id="cfgToggle" style="margin-top:0">Ligar o cartão NFC</button>'
++'<button type="button" class="nfc-btn ghost" id="cfgSettings" style="margin-top:0">Abrir configurações NFC do Android</button>'
++'<button type="button" class="nfc-btn ghost" id="cfgTag" style="margin-top:0">Gravar etiqueta/cartão físico</button>'
++'</div>'
++'<p class="nfc-msg" id="cfgMsg" role="status" aria-live="polite"></p>'
++'<div class="panel-grid" style="margin-top:14px">'
++'<div class="panel-card wide"><div class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.5a8 8 0 0 1 0 7M9.5 6a11.5 11.5 0 0 1 0 12M13 3.5a15 15 0 0 1 0 17"/></svg></div><h4>Como aproximar</h4><p>App aberto neste site, <strong>NFC ligado e tela acesa</strong>. Encoste a <strong>parte de trás</strong> do outro celular na parte de trás do seu e segure 1–2 segundos. Sem internet no seu celular o NFC ainda entrega o endereço — o outro celular precisa de internet para abrir a página.</p></div>'
++'<div class="panel-card"><div class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8l10 8-5 4V4l5 4L7 16"/></svg></div><h4>Bluetooth</h4><p>Compartilhar envia <strong>link, texto, foto ou arquivo</strong> para aparelho próximo, se o outro aceitar. Não é pagamento.</p></div>'
++'<div class="panel-card"><div class="panel-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/></svg></div><h4>Pagamento</h4><p>Este app <strong>não é maquininha</strong> e não cobra cartão. Para cobrar: link/QR Pix ou maquininha de adquirente.</p></div>'
++'</div>'
++'<div class="panel-label">Atalhos rápidos</div>'+'<div class="private-links"><a href="https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/vitrine/" target="_blank" rel="noopener">itapecompra <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/" target="_blank" rel="noopener">Vibe Coding <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="https://www.instagram.com/vibecodingprocess/" target="_blank" rel="noopener">@vibecodingprocess <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a href="https://www.instagram.com/ze.sk8/" target="_blank" rel="noopener">@ze.sk8 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>'
++'<div class="private-warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4L2.8 20h18.4Z"/><path d="M12 10v4.5M12 17.4v.01"/></svg><span><strong>Não guarde aqui</strong> Pix, senha de banco, documento ou dado de cliente. Site estático não é cofre.</span></div>'
++'<div class="panel-actions"><button type="button" class="lock-btn" id="privateLock">Bloquear painel</button><button type="button" class="reset-btn" id="privateReset">Trocar senha</button></div></div>';
 function b64(a){var s='';a.forEach(function(b){s+=String.fromCharCode(b)});return btoa(s)}
 function unb64(s){var bin=atob(s),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a}
 async function derive(pw,salt){var base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
@@ -391,7 +452,7 @@ var stored=null;try{stored=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e
 var intro=document.getElementById('privateIntro'),btn=document.getElementById('privateBtn'),p2=document.getElementById('privatePassword2');
 document.querySelectorAll('[data-eye]').forEach(function(b){b.onclick=function(){var i=document.getElementById(b.getAttribute('data-eye'));i.type=i.type==='password'?'text':'password';i.focus();};});
 if(!stored){intro.innerHTML='<strong>Primeiro acesso neste aparelho.</strong> Crie agora a sua senha do painel — é você quem escolhe, ela não fica escrita na página.';btn.textContent='Criar senha e abrir o painel';document.getElementById('privateField2').style.display='block';document.getElementById('privateSteps').style.display='flex';document.getElementById('privateHint').style.display='block';document.getElementById('privateLabel1').textContent='Crie sua senha';document.getElementById('privatePassword').setAttribute('autocomplete','new-password');document.getElementById('privatePassword').placeholder='Mínimo 10 caracteres';}else{intro.innerHTML='Digite sua senha para abrir o painel <strong>neste aparelho</strong>.';}
-function openPanel(){var box=document.getElementById('privateContent');box.innerHTML=panel;box.classList.add('open');document.getElementById('privateForm').style.display='none';document.getElementById('privateSteps').style.display='none';intro.innerHTML='Painel aberto. Toque em <strong>Bloquear painel</strong> ao terminar.';var l=document.getElementById('privateLock');if(l)l.onclick=function(){location.reload()};var r=document.getElementById('privateReset');if(r)r.onclick=function(){if(confirm('Trocar a senha neste aparelho? Você vai criar uma nova no próximo acesso.')){localStorage.removeItem(KEY);location.reload();}};}
+function openPanel(){var box=document.getElementById('privateContent');box.innerHTML=panel;box.classList.add('open');document.getElementById('privateForm').style.display='none';document.getElementById('privateSteps').style.display='none';if(window.__initNfcPanel)window.__initNfcPanel();intro.innerHTML='Painel aberto. Toque em <strong>Bloquear painel</strong> ao terminar.';var l=document.getElementById('privateLock');if(l)l.onclick=function(){location.reload()};var r=document.getElementById('privateReset');if(r)r.onclick=function(){if(confirm('Trocar a senha neste aparelho? Você vai criar uma nova no próximo acesso.')){localStorage.removeItem(KEY);location.reload();}};}
 document.getElementById('privateForm').addEventListener('submit',async function(e){
 e.preventDefault();var msg=document.getElementById('privateMsg');var pw=document.getElementById('privatePassword').value;msg.textContent='';btn.disabled=true;btn.textContent=stored?'Abrindo…':'Criando sua senha…';
 try{
@@ -421,6 +482,131 @@ document.getElementById('privatePassword').value='';p2.value='';msg.textContent=
 
     <div class="toast" id="toast" role="status" aria-live="polite">Link copiado ✓</div>
 
+    <script>
+      // ===== Cartão NFC: ponte com o app (window.VibeNFC) =====
+      (function () {
+        var LINKS_URL = 'https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/links/';
+        var status = null;
+        function bridge() { return window.VibeNFC || null; }
+        function parse(raw) { try { return typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return null; } }
+        function readStatus() {
+          var b = bridge();
+          if (!b || !b.getStatus) return null;
+          return parse(b.getStatus());
+        }
+        function el(id) { return document.getElementById(id); }
+        function render() {
+          var st = status;
+          var pill = el('nfcStatus'), pillText = el('nfcStatusText'),
+              btn = el('nfcMainBtn'), msg = el('nfcMsg');
+          if (!st) {
+            if (pill) pill.className = 'nfc-status warn';
+            if (pillText) pillText.textContent = 'Você está no navegador';
+            if (btn) btn.textContent = 'Abrir pelo app para ligar o NFC';
+            if (msg) msg.innerHTML = 'No navegador o botão <strong>não liga o NFC</strong>. Abra esta página pelo <strong>app Cartão NFC Vibe Coding</strong> instalado no celular: lá o site vira o cartão.';
+          } else if (!st.hasNfc) {
+            if (pill) pill.className = 'nfc-status warn';
+            if (pillText) pillText.textContent = 'Este celular não tem NFC';
+            if (btn) btn.textContent = 'Usar o QR Code desta página';
+            if (msg) msg.textContent = 'Sem NFC no aparelho, mostre o QR Code abaixo para a pessoa apontar a câmera.';
+          } else if (!st.nfcEnabled) {
+            if (pill) pill.className = 'nfc-status warn';
+            if (pillText) pillText.textContent = 'NFC do celular desligado';
+            if (btn) btn.textContent = 'Abrir configurações para ligar o NFC';
+            if (msg) msg.innerHTML = 'O Android <strong>não deixa o app ligar o NFC sozinho</strong>. Toque no botão, ligue o NFC nas configurações e volte para este site.';
+          } else if (!st.hceSupported) {
+            if (pill) pill.className = 'nfc-status warn';
+            if (pillText) pillText.textContent = 'NFC ligado, sem emulação de cartão';
+            if (btn) btn.textContent = 'Gravar etiqueta/cartão físico';
+            if (msg) msg.textContent = 'Este aparelho não emula cartão (HCE). Grave uma etiqueta NFC física pelo painel privado.';
+          } else if (st.cardEnabled) {
+            if (pill) pill.className = 'nfc-status on';
+            if (pillText) pillText.textContent = 'Cartão NFC ativo — pode aproximar';
+            if (btn) btn.textContent = 'Desligar o cartão NFC';
+            if (msg) msg.innerHTML = 'Encoste a <strong>parte de trás</strong> do outro celular na parte de trás deste aparelho.';
+          } else {
+            if (pill) pill.className = 'nfc-status';
+            if (pillText) pillText.textContent = 'Cartão NFC desligado no app';
+            if (btn) btn.textContent = 'Ligar o cartão NFC';
+            if (msg) msg.textContent = 'Toque para ativar: este site volta a responder como cartão ao aproximar outro celular.';
+          }
+          renderPanel();
+        }
+        function setRow(id, text, cls) {
+          var e = el(id); if (!e) return;
+          e.textContent = text; e.className = 'v' + (cls ? ' ' + cls : '');
+        }
+        function renderPanel() {
+          if (!el('cfgWhere')) return;
+          var st = status, toggle = el('cfgToggle'), cmsg = el('cfgMsg');
+          if (!st) {
+            setRow('cfgWhere', 'Navegador (sem comando do celular)', 'bad');
+            setRow('cfgNfc', 'Não dá para ver daqui');
+            setRow('cfgCard', 'Abra pelo app');
+            setRow('cfgUrl', LINKS_URL);
+            if (toggle) toggle.textContent = 'Abrir pelo app para comandar o NFC';
+            if (cmsg) cmsg.innerHTML = 'Estas configurações comandam o celular <strong>só dentro do app</strong>. No navegador elas são apenas informativas.';
+            return;
+          }
+          setRow('cfgWhere', 'Dentro do app', 'ok');
+          setRow('cfgNfc', !st.hasNfc ? 'Aparelho sem NFC' : (st.nfcEnabled ? 'Ligado' : 'Desligado'),
+                 st.nfcEnabled ? 'ok' : 'bad');
+          setRow('cfgCard', !st.hceSupported ? 'Sem emulação (HCE)' : (st.cardEnabled ? 'Ativo' : 'Desligado'),
+                 st.cardEnabled && st.hceSupported ? 'ok' : 'bad');
+          setRow('cfgUrl', st.url || LINKS_URL);
+          if (toggle) toggle.textContent = !st.nfcEnabled
+            ? 'Abrir configurações para ligar o NFC'
+            : (st.cardEnabled ? 'Desligar o cartão NFC' : 'Ligar o cartão NFC');
+          if (cmsg) cmsg.innerHTML = !st.nfcEnabled
+            ? 'O Android <strong>não deixa o app ligar o NFC do sistema sozinho</strong>: o botão abre as configurações para você ligar e voltar.'
+            : '';
+        }
+        function mainAction() {
+          var b = bridge(), st = status;
+          if (!b || !st) {
+            var m = el('nfcMsg');
+            if (m) m.innerHTML = 'Instale e abra o <strong>app Cartão NFC Vibe Coding</strong> neste celular e abra este site por ele. Aí este botão comanda o NFC de verdade.';
+            var cm = el('cfgMsg');
+            if (cm) cm.textContent = 'Abra pelo app para comandar o NFC daqui.';
+            return;
+          }
+          if (!st.hasNfc) {
+            var qr = document.querySelector('.qr-box');
+            if (qr) qr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+          }
+          if (!st.nfcEnabled) { b.openNfcSettings(); return; }
+          if (!st.hceSupported) { b.writePhysicalTag(); return; }
+          status = parse(b.setCardEnabled(!st.cardEnabled)) || readStatus();
+          render();
+        }
+        window.__vibeNfcStatus = function (st) { status = parse(st); render(); };
+        window.__initNfcPanel = function () {
+          status = readStatus() || status;
+          var t = el('cfgToggle'), set = el('cfgSettings'), tag = el('cfgTag');
+          if (t) t.onclick = mainAction;
+          if (set) set.onclick = function () {
+            var b = bridge();
+            if (b) b.openNfcSettings();
+            else { var m = el('cfgMsg'); if (m) m.textContent = 'Abra pelo app para abrir as configurações NFC do Android daqui.'; }
+          };
+          if (tag) tag.onclick = function () {
+            var b = bridge();
+            if (b) b.writePhysicalTag();
+            else { var m = el('cfgMsg'); if (m) m.textContent = 'Gravar etiqueta física só funciona dentro do app.'; }
+          };
+          renderPanel();
+        };
+        var mainBtn = el('nfcMainBtn');
+        if (mainBtn) mainBtn.addEventListener('click', mainAction);
+        status = readStatus();
+        render();
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) { status = readStatus() || status; render(); }
+        });
+        window.addEventListener('focus', function () { status = readStatus() || status; render(); });
+      })();
+    </script>
     <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <script>
       // ===== QR desta página =====
