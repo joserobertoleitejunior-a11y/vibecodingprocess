@@ -527,19 +527,19 @@ function telaAtivar(ctx, erro) {
   ctx.raiz.replaceChildren(h('div', { class: 'vd-card' }, h('h5', { text: 'Dashboard Vibe' }),
     h('p', { class: 'vd-sub', text: 'Seus números da Vibe Coding, do Instagram e da itapecompra, num lugar só.' }),
     h('div', { class: 'vd-aviso', style: 'margin:0 0 12px' }, h('strong', { text: 'Como é protegido: ' }), 'os números ficam cifrados no GitHub e só abrem neste celular, depois da senha do painel. Ao ativar, o celular cria uma chave só dele. Ninguém mais consegue ler, nem eu sem essa chave.'),
-    b, msg));
+    b, msg), ...secCompartilhar(ctx));
 }
 
 function telaChavePerdida(ctx) {
   ctx.raiz.replaceChildren(h('div', { class: 'vd-card' }, h('h5', { text: 'A chave deste aparelho não abriu' }),
     h('p', { class: 'vd-sub', text: 'Isso acontece quando a senha do painel foi trocada. Sem problema: gere uma chave nova e mande o código novo para o Claude.' }),
-    botao('Gerar chave nova', async () => { apagar(LS_CHAVE); apagar(LS_CACHE); telaAtivar(ctx); }, { ouro: true, cheio: true })));
+    botao('Gerar chave nova', async () => { apagar(LS_CHAVE); apagar(LS_CACHE); telaAtivar(ctx); }, { ouro: true, cheio: true })), ...secCompartilhar(ctx));
 }
 
 function telaEspera(ctx, titulo, texto) {
   ctx.raiz.replaceChildren(h('div', { class: 'vd-card' }, h('h5', { text: titulo }), h('p', { class: 'vd-sub', text: texto }),
     h('div', { class: 'vd-aviso', style: 'margin:0 0 4px' }, h('strong', { text: 'O que fazer: ' }), 'copie o código abaixo e cole no chat com o Claude. Ele é só a parte pública da chave: não abre nada sozinho e não é segredo.'),
-    blocoCodigo(ctx), h('div', { class: 'vd-rodape' }, botao('Atualizar', () => carregar(ctx), { ico: 'atualizar' }))));
+    blocoCodigo(ctx), h('div', { class: 'vd-rodape' }, botao('Atualizar', () => carregar(ctx), { ico: 'atualizar' }))), ...secCompartilhar(ctx));
 }
 
 function rodape(ctx) {
