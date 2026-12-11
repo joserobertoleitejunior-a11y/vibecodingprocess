@@ -14,11 +14,13 @@ button,a.btn{display:block;width:100%;box-sizing:border-box;text-align:center;ma
 <button id="ativar" type="button">Confirmar e ativar</button>
 <p id="msg" role="status"></p>
 <a class="btn" id="abrir" href="#" style="display:none">Abrir o Bilu e concluir</a>
+<a class="btn" id="iphone" href="../bilu/" style="background:#f5f1e6">Tenho iPhone: abrir o Bilu no iPhone</a>
 <p>Ainda não tem o app? <a href="../" style="color:#d9b45a">Baixe pela página de links</a>, depois abra este convite de novo.</p>
 </main><script>
 var API='https://bkvyguvlebtrznqsyaob.supabase.co/functions/v1/bilu-chat';
 var token=(location.hash||'').replace(/^#/,'');
 var msg=document.getElementById('msg');
+if(token)document.getElementById('iphone').href='../bilu/#'+encodeURIComponent(token);
 document.getElementById('ativar').onclick=async function(){
   var nome=document.getElementById('nome').value.trim(), fone=document.getElementById('fone').value.trim();
   if(!token){msg.textContent='Link incompleto: abra o convite inteiro que você recebeu.';return;}
