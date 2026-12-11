@@ -1381,12 +1381,13 @@ function construirCompartilhar(app) {
   entFone.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); gerar(); } });
 
   function desenharForm() {
-    cForm.replaceChildren(
+    cForm.replaceChildren(...[
       h('div', { class: 'vd-cab' }, h('div', null, h('h5', { text: '2. Cadastrar quem vai ganhar o Bilu' }), h('p', { class: 'vd-sub', text: 'Acesso vitalício e gratuito. Um convite por pessoa.' })), icone('link')),
       fNome.el, fFone.el,
       cp.tem ? null : h('div', { class: 'vd-aviso' }, h('strong', { text: 'Antes: ' }), 'crie o código do dono no passo 1. Sem ele o servidor não gera o link.'),
       h('div', { style: 'margin-top:14px' }, bGerar), msgForm,
-      h('p', { class: 'vd-dica', style: 'margin-top:10px', text: 'Nome e telefone vão direto para o servidor do Bilu, por conexão segura. Não ficam guardados nesta página.' }));
+      h('p', { class: 'vd-dica', style: 'margin-top:10px', text: 'Nome e telefone vão direto para o servidor do Bilu, por conexão segura. Não ficam guardados nesta página.' }),
+    ].filter(Boolean));
     const svg = cForm.querySelector('.vd-cab > svg');
     if (svg) svg.setAttribute('class', 'vd-cab-ico');
   }
@@ -1449,7 +1450,7 @@ function construirCompartilhar(app) {
       typeof navigator.share === 'function' ? botao('Outros apps', async () => {
         try { await navigator.share({ text: txt.value }); } catch (e) { /* a pessoa fechou a janela */ }
       }, { ico: 'enviar' }) : null);
-    cPronto.replaceChildren(
+    cPronto.replaceChildren(...[
       h('div', { class: 'vd-cab' }, h('div', null, h('h5', { text: 'Convite pronto para ' + u.nome }), h('p', { class: 'vd-sub', text: u.fone.formatado })), chip('ok', 'Link vitalício criado')),
       h('p', { class: 'vd-txt', style: 'margin:0 0 10px', text: 'Toque no botão verde: a conversa com ' + primeiro + ' abre com a mensagem já escrita. Lá, é só tocar em enviar.' }),
       wa,
@@ -1458,7 +1459,8 @@ function construirCompartilhar(app) {
       linhaBotoes, st,
       h('div', { class: 'vd-aviso' }, h('strong', { text: 'Celular Android? ' }), 'mande também o app: na área Bilu deste painel toque em Baixar e envie o arquivo nessa mesma conversa. No iPhone não precisa: o convite tem o botão "Tenho iPhone".'),
       h('p', { class: 'vd-dica', style: 'margin-top:10px', text: 'O link completo só aparece agora. Ele também ficou trancado neste celular, para você reenviar pela lista abaixo.' }),
-      h('div', { class: 'vd-rodape' }, botao('Cadastrar outra pessoa', () => { cp.ultimo = null; desenharPronto(); entNome.focus(); }, { ico: 'voltar' })));
+      h('div', { class: 'vd-rodape' }, botao('Cadastrar outra pessoa', () => { cp.ultimo = null; desenharPronto(); entNome.focus(); }, { ico: 'voltar' })),
+    ].filter(Boolean));
     cPronto.hidden = false;
     requestAnimationFrame(() => { cPronto.scrollIntoView({ behavior: 'smooth', block: 'start' }); try { cPronto.focus({ preventScroll: true }); } catch (e) { /* sem foco */ } });
   }
