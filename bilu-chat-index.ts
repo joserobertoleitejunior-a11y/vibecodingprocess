@@ -3,16 +3,18 @@
 // Desligue "Verify JWT" da função: o app usa token próprio de aparelho.
 //
 // Secrets (Edge Functions > Secrets):
-//   AI_API_KEY        obrigatório: chave da Anthropic (só no servidor)
+//   GEMINI_API_KEY    obrigatório: chave do Google Gemini (só no servidor)
+//   Anthropic foi desligada/removida; AI_API_KEY não é mais lida.
 //   SERVER_SECRET     opcional: assina tokens; sem ele usa a service role
 //                     key interna do Supabase (também só no servidor)
-//   AI_MODEL          opcional, padrão claude-sonnet-5-5
-//   FREE_DAILY_LIMIT  padrão 20 | PAID_DAILY_LIMIT padrão 500
-//   BURST_PER_MINUTE  padrão 10 | REGISTER_PER_IP_DAY padrão 5
-//   MAX_INPUT_CHARS   padrão 30000 | MAX_TOKENS padrão 2500
+//   GEMINI_MODEL      opcional, padrão econômico gemini-flash-lite-latest
+//   FREE_DAILY_LIMIT  padrão 20 (teto código 50)
+//   PAID_DAILY_LIMIT  padrão 200 (teto 300) | LIFETIME padrão 500 (teto 1000)
+//   BURST_PER_MINUTE  padrão 5 (teto 10) | REGISTER_PER_IP_DAY padrão 5
+//   MAX_INPUT_CHARS   padrão 12000 (teto 20000) | MAX_TOKENS padrão 1200 (teto 1500)
 //   MOCK_AI=1         teste local sem provedor e sem gasto
 //   OWNER_ADMIN_TOKEN código do dono (Compartilhar no dashboard), min. 16
-//   LIFETIME_DAILY_LIMIT padrão 5000 (convite vitalício, uso justo)
+//   LIFETIME_DAILY_LIMIT padrão 500 (convite vitalício, uso justo)
 //   INVITE_BASE_URL   padrão página pública de ativação do convite
 //
 // Rotas (base = https://<projeto>.supabase.co/functions/v1/bilu-chat):
@@ -37,6 +39,8 @@ const num = (v, d) => {
   const n = Number(v);
   return Number.isFinite(n) && n > 0 ? n : d;
 };
+// Teto rígido no código: secret antigo/liberado não reabre gasto sem limite.
+const capped = (v, d, max) => Math.min(num(v, d), max);
 
 async function hmacHex(secret, data) {
   const key = await crypto.subtle.importKey(
@@ -188,53 +192,74 @@ function store(env, fetchFn) {
 }
 
 function dailyLimit(env, plan) {
-  if (plan === "lifetime") return num(env.LIFETIME_DAILY_LIMIT, 5000);
-  return plan === "paid" ? num(env.PAID_DAILY_LIMIT, 500) : num(env.FREE_DAILY_LIMIT, 20);
+  if (plan === "lifetime") return capped(env.LIFETIME_DAILY_LIMIT, 500, 1000);
+  return plan === "paid" ? capped(env.PAID_DAILY_LIMIT, 200, 300)
+    : capped(env.FREE_DAILY_LIMIT, 20, 50);
 }
 
-function providerError(status) {
+function providerError(status, type) {
   const err = new Error("provider_error");
   err.code = status === 429 ? 429 : 502;
+  err.providerStatus = status;
+  err.providerType = type || "";
   return err;
 }
 
-async function callAnthropic(env, fetchFn, system, user, maxTokens, imageB64) {
+function providerMessage(err) {
+  const st = err && err.providerStatus;
+  const type = String((err && err.providerType) || "").toLowerCase();
+  if (type.includes("credit") || type.includes("billing"))
+    return "O crédito do provedor de IA acabou no servidor. Precisa recarregar lá.";
+  if (st === 401 || st === 403)
+    return "A chave do provedor no servidor foi recusada (" + st + "). Precisa trocar a chave no servidor.";
+  if (st === 429) return "Limite do provedor de IA atingido agora (429). Tenta de novo em instantes.";
+  if (st === 529) return "O provedor de IA está sobrecarregado agora (529). Tenta de novo em instantes.";
+  if (st === 400 || st === 404)
+    return "O provedor recusou o pedido do servidor (" + st + ", modelo ou formato).";
+  return "O provedor de IA falhou agora. Tenta de novo em instantes.";
+}
+
+async function callGemini(env, fetchFn, system, user, maxTokens, imageB64) {
   if (env.MOCK_AI === "1") {
     return JSON.stringify({
       resumo: "Resposta de teste do servidor do Bilu (mock, sem provedor).",
       acoes: [],
     });
   }
-  if (!env.AI_API_KEY) {
+  if (!env.GEMINI_API_KEY) {
     const err = new Error("provider_not_configured");
     err.code = 503;
     throw err;
   }
-  const model = env.AI_MODEL || "claude-sonnet-5-5";
-  const content = imageB64
-    ? [
-        { type: "image", source: { type: "base64", media_type: "image/jpeg", data: imageB64 } },
-        { type: "text", text: user },
-      ]
-    : user;
-  const base = (env.AI_BASE_URL || "https://api.anthropic.com").replace(/\/$/, "");
-  const res = await fetchFn(`${base}/v1/messages`, {
+  const model = String(env.GEMINI_MODEL || "gemini-flash-lite-latest").trim();
+  if (!/^[A-Za-z0-9._-]{3,80}$/.test(model)) throw providerError(400, "invalid_model");
+  const parts = [{ text: user }];
+  if (imageB64) parts.unshift({ inlineData: { mimeType: "image/jpeg", data: imageB64 } });
+  const base = (env.GEMINI_BASE_URL || "https://generativelanguage.googleapis.com").replace(/\/$/, "");
+  const res = await fetchFn(`${base}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: "POST",
     headers: {
       "content-type": "application/json",
-      "x-api-key": env.AI_API_KEY,
-      "anthropic-version": "2023-06-01",
+      "x-goog-api-key": env.GEMINI_API_KEY,
     },
     body: JSON.stringify({
-      model, max_tokens: maxTokens, system,
-      messages: [{ role: "user", content }],
+      ...(system ? { systemInstruction: { parts: [{ text: system }] } } : {}),
+      contents: [{ role: "user", parts }],
+      generationConfig: { maxOutputTokens: maxTokens, temperature: 0.7 },
     }),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw providerError(res.status);
-  const text = (data.content || [])
-    .filter((p) => p && p.type === "text").map((p) => p.text).join("");
-  if (!text) throw providerError(502);
+  if (!res.ok) {
+    const type = (data && data.error && (data.error.status || data.error.message)) || "";
+    throw providerError(res.status, String(type).slice(0, 80));
+  }
+  const cand = data && Array.isArray(data.candidates) ? data.candidates[0] : null;
+  const text = ((cand && cand.content && cand.content.parts) || [])
+    .map((part) => (part && typeof part.text === "string" ? part.text : "")).join("");
+  if (!text) {
+    const blocked = data && data.promptFeedback && data.promptFeedback.blockReason;
+    throw providerError(blocked ? 400 : 502, blocked ? "blocked:" + blocked : "empty_response");
+  }
   return text;
 }
 
@@ -248,17 +273,17 @@ function routePath(pathname) {
 
 export async function handleRequest(request, env, fetchFn = fetch) {
   const path = routePath(new URL(request.url).pathname);
-  const configured = Boolean(env.AI_API_KEY) || env.MOCK_AI === "1";
+  const configured = Boolean(env.GEMINI_API_KEY) || env.MOCK_AI === "1";
 
   if (request.method === "OPTIONS") return json(204, {});
   if (request.method === "GET" && (path === "/health" || path === "/")) {
     return json(200, {
       ok: true,
       service: "bilu-servidor",
-      provider: "anthropic",
+      provider: "gemini",
       provider_configured: configured,
       vision: configured,
-      model: env.AI_MODEL || "claude-sonnet-5-5",
+      model: env.GEMINI_MODEL || "gemini-flash-lite-latest",
       mock: env.MOCK_AI === "1",
     });
   }
@@ -391,12 +416,12 @@ export async function handleRequest(request, env, fetchFn = fetch) {
       const user = String(body.user || "");
       const imageB64 = typeof body.image_jpeg_base64 === "string" ? body.image_jpeg_base64 : "";
       if (!user.trim()) return json(400, { error: "empty_user", message: "Pedido vazio." });
-      if (system.length + user.length > num(env.MAX_INPUT_CHARS, 30000)
-          || imageB64.length > num(env.MAX_IMAGE_B64_CHARS, 4000000)) {
+      if (system.length + user.length > capped(env.MAX_INPUT_CHARS, 12000, 20000)
+          || imageB64.length > capped(env.MAX_IMAGE_B64_CHARS, 2500000, 4000000)) {
         return json(413, { error: "input_too_large", message: "Pedido grande demais para o servidor." });
       }
       const minute = Math.floor(Date.now() / 60000);
-      if (await db.bump(`burst:${deviceId}:${minute}`, 120) > num(env.BURST_PER_MINUTE, 10)) {
+      if (await db.bump(`burst:${deviceId}:${minute}`, 120) > capped(env.BURST_PER_MINUTE, 5, 10)) {
         return json(429, { error: "rate_limit", message: "Calma, amigo: muitos pedidos seguidos. Espera um minutinho." });
       }
       if (await db.peek(quotaKey) >= limit) {
@@ -407,15 +432,31 @@ export async function handleRequest(request, env, fetchFn = fetch) {
         });
       }
       const maxTokens = Math.min(
-        num(body.max_tokens, num(env.MAX_TOKENS, 2500)), num(env.MAX_TOKENS, 2500));
+        num(body.max_tokens, capped(env.MAX_TOKENS, 1200, 1500)),
+        capped(env.MAX_TOKENS, 1200, 1500));
       let reply;
       try {
-        reply = await callAnthropic(env, fetchFn, system, user, maxTokens, imageB64 || null);
+        // Retry no servidor para falhas passageiras; 4xx de chave/crédito não repete.
+        for (let attempt = 0; ; attempt++) {
+          try {
+            reply = await callGemini(env, fetchFn, system, user, maxTokens, imageB64 || null);
+            break;
+          } catch (e) {
+            const st = e && e.providerStatus;
+            if (attempt >= 2 || ![429, 500, 502, 503, 529].includes(st)) throw e;
+            await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+          }
+        }
       } catch (err) {
         if (err.message === "provider_not_configured") {
           return json(503, { error: "provider_not_configured", message: "Servidor do Bilu ainda não ativado (falta a chave no servidor)." });
         }
-        return json(err.code || 502, { error: "provider_error", message: "O provedor de IA falhou agora. Tenta de novo em instantes." });
+        return json(err.code || 502, {
+          error: "provider_error",
+          message: providerMessage(err),
+          provider_status: err.providerStatus || null,
+          provider_type: err.providerType || "",
+        });
       }
       // Só conta quota depois de resposta boa: erro do provedor não queima o dia.
       const usedAfter = await db.bump(quotaKey, 2 * 86400);
@@ -433,7 +474,7 @@ export async function handleRequest(request, env, fetchFn = fetch) {
 // Entrada Deno (Supabase). Nos testes Node este bloco não roda.
 if (typeof Deno !== "undefined" && Deno.serve) {
   const env = Object.fromEntries(
-    ["AI_API_KEY", "SERVER_SECRET", "AI_MODEL", "AI_BASE_URL", "FREE_DAILY_LIMIT",
+    ["GEMINI_API_KEY", "SERVER_SECRET", "GEMINI_MODEL", "GEMINI_BASE_URL", "FREE_DAILY_LIMIT",
      "PAID_DAILY_LIMIT", "BURST_PER_MINUTE", "REGISTER_PER_IP_DAY", "MAX_INPUT_CHARS",
      "MAX_TOKENS", "MAX_IMAGE_B64_CHARS", "MOCK_AI", "OWNER_ADMIN_TOKEN",
      "LIFETIME_DAILY_LIMIT", "INVITE_BASE_URL", "SUPABASE_URL",
