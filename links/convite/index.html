@@ -1,0 +1,37 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>Bilu — convite vitalício</title>
+<style>body{margin:0;background:#0a0a0b;color:#f5f1e6;font-family:system-ui,sans-serif}
+.wrap{max-width:480px;margin:0 auto;padding:36px 20px}h1{font-size:28px}h1 span{color:#d9b45a}
+p{color:#a8a29a;line-height:1.5}label{display:block;margin:16px 0 6px;font-weight:600}
+input{width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #2a2a2e;background:#141416;color:#f5f1e6;font-size:16px}
+button,a.btn{display:block;width:100%;box-sizing:border-box;text-align:center;margin-top:18px;padding:15px;border:0;border-radius:12px;background:#d9b45a;color:#141416;font-weight:800;font-size:16px;text-decoration:none}
+#msg{min-height:24px}</style></head><body><main class="wrap">
+<h1>Bilu <span>grátis para sempre</span></h1>
+<p>Você recebeu um convite vitalício. Confirme o mesmo nome e telefone cadastrados por quem te convidou.</p>
+<label for="nome">Nome</label><input id="nome" autocomplete="name">
+<label for="fone">Telefone com DDD</label><input id="fone" type="tel" autocomplete="tel">
+<button id="ativar" type="button">Confirmar e ativar</button>
+<p id="msg" role="status"></p>
+<a class="btn" id="abrir" href="#" style="display:none">Abrir o Bilu e concluir</a>
+<p>Ainda não tem o app? <a href="../" style="color:#d9b45a">Baixe pela página de links</a>, depois abra este convite de novo.</p>
+</main><script>
+var API='https://bkvyguvlebtrznqsyaob.supabase.co/functions/v1/bilu-chat';
+var token=(location.hash||'').replace(/^#/,'');
+var msg=document.getElementById('msg');
+document.getElementById('ativar').onclick=async function(){
+  var nome=document.getElementById('nome').value.trim(), fone=document.getElementById('fone').value.trim();
+  if(!token){msg.textContent='Link incompleto: abra o convite inteiro que você recebeu.';return;}
+  msg.textContent='Conferindo…';
+  try{
+    var r=await fetch(API+'/v1/invite/check',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({token:token,name:nome,phone:fone})});
+    var d=await r.json().catch(function(){return{}});
+    if(!r.ok)throw new Error(d.message||'Não conferiu.');
+    sessionStorage.setItem('bilu-convite-nome',nome);sessionStorage.setItem('bilu-convite-fone',fone);
+    var a=document.getElementById('abrir');
+    a.href='bilu://convite#'+encodeURIComponent(token);a.style.display='block';
+    msg.textContent='Conferiu! Toque em Abrir o Bilu e confirme nome e telefone no app para concluir.';
+  }catch(e){msg.textContent=e.message;}
+};
+</script></body></html>

@@ -404,6 +404,90 @@ function secBilu(d) {
   return [secao('Bilu'), cartao(null, null, kv(linhas))];
 }
 
+
+/* ---------- Compartilhar: convite vitalício gratuito do Bilu ---------- */
+const BILU_API = 'https://bkvyguvlebtrznqsyaob.supabase.co/functions/v1/bilu-chat';
+const LS_DONO = 'vcp-dash-dono-v1';
+async function guardarCodigoDono(ctx, codigo) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, additionalData: ENC.encode('vcp-dash-dono') },
+    ctx.chavePainel, ENC.encode(codigo)));
+  guardar(LS_DONO, { iv: b64u(iv), data: b64u(ct) });
+}
+async function lerCodigoDono(ctx) {
+  const g = ler(LS_DONO); if (!g) return '';
+  try {
+    const pt = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: deb64u(g.iv), additionalData: ENC.encode('vcp-dash-dono') },
+      ctx.chavePainel, deb64u(g.data));
+    return new TextDecoder().decode(pt);
+  } catch (e) { return ''; }
+}
+async function apiDono(codigo, metodo, caminho, corpo) {
+  const r = await fetch(BILU_API + caminho, {
+    method: metodo,
+    headers: { 'content-type': 'application/json', authorization: 'Bearer ' + codigo },
+    body: corpo ? JSON.stringify(corpo) : undefined,
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.message || ('Erro ' + r.status));
+  return d;
+}
+function secCompartilhar(ctx) {
+  const corpo = h('div');
+  const msg = h('p', { class: 'vd-msg', role: 'status', 'aria-live': 'polite' });
+  const nome = h('input', { class: 'vd-codigo', type: 'text', placeholder: 'Nome da pessoa', autocomplete: 'off', style: 'margin-bottom:8px' });
+  const fone = h('input', { class: 'vd-codigo', type: 'tel', placeholder: 'Telefone com DDD', autocomplete: 'off', style: 'margin-bottom:8px' });
+  const codigo = h('input', { class: 'vd-codigo', type: 'password', placeholder: 'Código do dono (só na primeira vez)', autocomplete: 'off', style: 'margin-bottom:8px' });
+  const linkBox = h('textarea', { class: 'vd-codigo', readonly: true, rows: 2, 'aria-label': 'Link do convite', spellcheck: 'false', style: 'display:none;margin-top:10px' });
+  let codigoSalvo = '';
+  async function comCodigo() {
+    if (codigo.value.trim()) { codigoSalvo = codigo.value.trim(); await guardarCodigoDono(ctx, codigoSalvo); codigo.value = ''; }
+    if (!codigoSalvo) codigoSalvo = await lerCodigoDono(ctx);
+    if (!codigoSalvo) throw new Error('Coloque o código do dono (o mesmo do secret OWNER_ADMIN_TOKEN no Supabase).');
+    return codigoSalvo;
+  }
+  async function listar() {
+    try {
+      const d = await apiDono(await comCodigo(), 'GET', '/v1/admin/invites');
+      const rot = { pending: 'aguardando ativar', active: 'ativo · grátis para sempre', revoked: 'revogado' };
+      const linhas = (d.invites || []).map((i) => [
+        h('span', null, i.name, h('div', { class: 'vd-quando', text: i.phone })),
+        chip(i.status === 'active' ? 'ok' : i.status === 'revoked' ? 'erro' : 'aviso', rot[i.status] || i.status),
+        i.status === 'revoked' ? '—' : botao('Revogar', async () => {
+          if (!confirm('Revogar o acesso vitalício de ' + i.name + '?')) return;
+          try { await apiDono(await comCodigo(), 'POST', '/v1/admin/invites/revoke', { id: i.id }); msg.textContent = 'Revogado.'; listar(); }
+          catch (e) { msg.textContent = e.message; }
+        }),
+      ]);
+      corpo.replaceChildren(linhas.length
+        ? tabela([{ t: 'Quem tem acesso' }, { t: 'Situação' }, { t: '' }], linhas)
+        : vazio('Ninguém com convite ainda.'));
+    } catch (e) { corpo.replaceChildren(vazio(e.message)); }
+  }
+  const gerar = botao('Gerar link vitalício', async () => {
+    gerar.disabled = true; msg.textContent = '';
+    try {
+      const d = await apiDono(await comCodigo(), 'POST', '/v1/admin/invites',
+        { name: nome.value.trim(), phone: fone.value.trim() });
+      linkBox.style.display = ''; linkBox.value = d.invite_url;
+      msg.textContent = (await copiar(d.invite_url, linkBox))
+        ? 'Link copiado. Mande para a pessoa: ela confirma nome e telefone e usa grátis para sempre.'
+        : 'Link gerado abaixo: toque, segure e copie.';
+      nome.value = ''; fone.value = ''; listar();
+    } catch (e) { msg.textContent = e.message; }
+    gerar.disabled = false;
+  }, { ouro: true, cheio: true, ico: 'chave' });
+  const ver = botao('Ver quem tem acesso', listar, { ico: 'atualizar' });
+  lerCodigoDono(ctx).then((c) => { if (c) { codigoSalvo = c; codigo.placeholder = 'Código do dono já guardado neste aparelho'; listar(); } });
+  return [secao('Compartilhar Bilu grátis para sempre'),
+    h('div', { class: 'vd-card' },
+      h('p', { class: 'vd-sub', text: 'Cadastre nome e telefone, gere o link único e mande para a pessoa. Ela confirma o mesmo nome e telefone para ativar. Nome e telefone ficam só no servidor do Bilu, nunca nesta página.' }),
+      nome, fone, codigo, gerar,
+      h('div', { class: 'vd-rodape' }, ver), linkBox, msg, corpo)];
+}
+
 function secSistemas(d) {
   const nos = [];
   if (Array.isArray(d.automacoes) && d.automacoes.length) {
@@ -462,7 +546,7 @@ function rodape(ctx) {
   return h('details', { class: 'vd-det' }, h('summary', { text: 'Como é protegido e este aparelho' }),
     h('div', { class: 'corpo' },
       h('p', null, h('strong', { text: 'Cifrado de ponta a ponta. ' }), 'O arquivo com os números é público no GitHub, mas só abre com a chave privada deste celular. A chave fica trancada pela senha do painel.'),
-      h('p', null, h('strong', { text: 'Sem dado de cliente. ' }), 'Aqui entram só totais e contagens. Nome, telefone, Pix e conversa nunca vão para este painel.'),
+      h('p', null, h('strong', { text: 'Sem dado de cliente. ' }), 'Totais e contagens ficam cifrados. Na tela Compartilhar, nome e telefone dos convites vêm do servidor do Bilu só depois da senha e do código do dono; Pix e conversa nunca entram.'),
       h('p', null, h('strong', { text: 'Trocou de celular ou de senha? ' }), 'Ative de novo e mande o código novo para o Claude.'),
       blocoCodigo(ctx),
       h('div', { class: 'vd-rodape' }, botao('Gerar chave nova (apaga esta)', () => { if (confirm('Gerar uma chave nova neste aparelho? A antiga deixa de abrir o dashboard até o Claude receber o código novo.')) { apagar(LS_CHAVE); apagar(LS_CACHE); telaAtivar(ctx); } }))));
@@ -472,7 +556,7 @@ function telaDashboard(ctx, d, atualizado, offline) {
   const estado = { periodo: 'tudo' };
   const miolo = h('div');
   const desenhar = () => {
-    miolo.replaceChildren(...secPendencias(d), ...secInstagram(d, estado, desenhar), ...secDirect(d), ...secConteudo(d), ...secSites(d), ...secItapecompra(d), ...secBilu(d), ...secSistemas(d));
+    miolo.replaceChildren(...secPendencias(d), ...secInstagram(d, estado, desenhar), ...secDirect(d), ...secConteudo(d), ...secSites(d), ...secItapecompra(d), ...secBilu(d), ...secCompartilhar(ctx), ...secSistemas(d));
   };
   desenhar();
   const topo = h('div', { class: 'vd-topo' },
