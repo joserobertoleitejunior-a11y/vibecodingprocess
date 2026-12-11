@@ -1,8 +1,8 @@
 {
-  "versionCode": 33,
-  "versionName": "3.9.3",
+  "versionCode": 34,
+  "versionName": "3.9.4",
   "partes": 40,
   "total": 16374015,
-  "prefixo": "bilu-393-parte",
-  "sha256": "b441be771a08b53fac4725ab493034a6ab1a0dd84677b550ce2ecf12360f49de"
+  "prefixo": "bilu-394-parte",
+  "sha256": "3b5bfd5015668267c010cda63b92ba7d6f7ee9d3bd1cff3ab59190ebdbd61207"
 }
