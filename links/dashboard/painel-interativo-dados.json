@@ -1,1 +1,337 @@
-{"analytics":{"combinado":{"alcance":null,"interacoes":null,"leads_direct":null,"seguidores":null,"seguidores_status":"parcial — falta @ze.sk8 atual","toques_link":null,"visualizacoes":null},"fontes_futuras":["dados.enc.json cifrado do dashboard atual (só abre no aparelho do Zé, após a senha do painel)","Instagram Graph API / insights por conta (requer token oficial e leitura por conta)","Facebook Page Insights (página Vibe Coding Process)"],"janela":"7 dias / 30 dias / tudo — hoje sem série diária nas fontes locais, por isso os gráficos ficam vazios com aviso, não com zeros inventados.","nao_fazer":["Não somar seguidores de datas diferentes.","Não usar follower_count de post antigo (ex.: 2021) como seguidor atual.","Não preencher views/alcance com zero quando o dado é 'sem dado'."],"regra_combinado":"Somar só quando as duas contas têm o mesmo indicador, mesma janela e mesma fonte. Se uma conta está null, o combinado é 'parcial' e mostra qual conta falta."},"aviso":"Protótipo LOCAL, não publicado. Números sem fonte datada ficam null — nunca inventar.","contas":[{"alcance":null,"conteudos":null,"handle":"@vibecodingprocess","id":"vibecodingprocess","instagram_id":"17841410081315543","interacoes":null,"leads_direct":null,"seguidores":9,"seguidores_atualizado":false,"seguidores_fonte":"print do Painel do dono, 2026-12-10 22:29 -03","toques_link":null,"visualizacoes":null},{"alcance":null,"conteudos":null,"handle":"@ze.sk8","id":"ze.sk8","instagram_id":"17841405967284648","interacoes":null,"leads_direct":null,"seguidores":null,"seguidores_atualizado":false,"seguidores_fonte":null,"toques_link":null,"visualizacoes":null}],"fila_posts":[{"arquivo_local":"~/workspace/your_files/manual-stories-nao-postados-2026-12-10/01-shape-tilt.mp4","bloqueio":null,"foto_real":true,"id":"Q01","link":"https://meli.la/1Z7SkDV","ordem":1,"plataformas":["instagram_story_ze.sk8","facebook_story_qr"],"preco_confirmado_em":"2026-12-10","preco_pix":"R$ 169,99","produto":"Shape Tilt Maple Canadense 8.25","slot_ordem_inquebravel":"6-8 (skate)","status":"pronto_nao_postado_confirmado_2026-12-10_12h48"},{"arquivo_local":"~/workspace/your_files/manual-stories-nao-postados-2026-12-10/02-shape-element.mp4","bloqueio":"Preço no link — reconferir antes de postar.","foto_real":true,"id":"Q02","link":"https://meli.la/2G9yQuy","ordem":2,"plataformas":["instagram_story_ze.sk8","facebook_story_qr"],"preco_confirmado_em":null,"preco_pix":null,"produto":"Shape Element","slot_ordem_inquebravel":"6-8 (skate)","status":"pronto_nao_postado_confirmado_2026-12-10_12h48"},{"arquivo_local":"~/workspace/your_files/manual-stories-nao-postados-2026-12-10/03-truck-independent.mp4","bloqueio":"Preço no link — reconferir antes de postar.","foto_real":true,"id":"Q03","link":"https://meli.la/1bJHMy9","ordem":3,"plataformas":["instagram_story_ze.sk8","facebook_story_qr"],"preco_confirmado_em":null,"preco_pix":null,"produto":"Truck Independent","slot_ordem_inquebravel":"6-8 (skate)","status":"pronto_nao_postado_confirmado_2026-12-10_12h48"},{"arquivo_local":"~/workspace/your_files/manual-stories-nao-postados-2026-12-10/04-lixa-jessup.mp4","bloqueio":"Preço no link — reconferir antes de postar.","foto_real":true,"id":"Q04","link":"https://meli.la/1ystyGR","ordem":4,"plataformas":["instagram_story_ze.sk8","facebook_story_qr"],"preco_confirmado_em":null,"preco_pix":null,"produto":"Lixa Jessup","slot_ordem_inquebravel":"6-8 (skate)","status":"pronto_nao_postado_confirmado_2026-12-10_12h48"},{"arquivo_local":"~/workspace/your_files/manual-stories-nao-postados-2026-12-10/05-camiseta-santa-cruz.mp4","bloqueio":"Preço no link — reconferir antes de postar.","foto_real":true,"id":"Q05","link":"https://meli.la/2owu8Dm","ordem":5,"plataformas":["instagram_story_ze.sk8","facebook_story_qr"],"preco_confirmado_em":null,"preco_pix":null,"produto":"Camiseta Santa Cruz","slot_ordem_inquebravel":"13-15 (área skatista extensa)","status":"pronto_nao_postado_confirmado_2026-12-10_12h48"},{"arquivo_local":"~/workspace/your_files/manual-stories-nao-postados-2026-12-10/06-truck-stronger.mp4","bloqueio":"Preço no link — reconferir antes de postar.","foto_real":true,"id":"Q06","link":"https://meli.la/2CSAf69","ordem":6,"plataformas":["instagram_story_ze.sk8","facebook_story_qr"],"preco_confirmado_em":null,"preco_pix":null,"produto":"Truck Stronger","slot_ordem_inquebravel":"6-8 (skate)","status":"pronto_nao_postado_confirmado_2026-12-10_12h48"},{"arquivo_local":"~/workspace/your_files/sessao-skatistas-2026-12-11/04-rolamento-bones-reds-pedrinha.mp4","bloqueio":"Preço no link — reconferir antes de postar. Não duplicar com o Bones antigo (04-rolamento-bones.mp4).","foto_real":true,"id":"Q07","link":"https://meli.la/1LW9Gn1","ordem":7,"plataformas":["instagram_story_ze.sk8","facebook_story_qr"],"preco_confirmado_em":null,"preco_pix":null,"produto":"Rolamento Bones Reds","slot_ordem_inquebravel":"6-8 (skate)","status":"pronto_nao_postado_confirmado_2026-12-10_12h48"},{"arquivo_local":"~/workspace/your_files/manual-stories-nao-postados-2026-12-10/08-rolamento-tilt-gold.mp4","bloqueio":null,"foto_real":true,"id":"Q08","link":"https://meli.la/1AAuvx3","ordem":8,"plataformas":["instagram_story_ze.sk8","facebook_story_qr"],"preco_confirmado_em":"2026-12-10","preco_pix":"R$ 44,53","produto":"Rolamento Tilt Gold","slot_ordem_inquebravel":"6-8 (skate)","status":"pronto_nao_postado_confirmado_2026-12-10_12h48"},{"arquivo_local":"~/workspace/your_files/sessao-skatistas-2026-12-11/02-shape-milk-girassol-80.mp4","bloqueio":null,"foto_real":true,"id":"Q09","link":"https://meli.la/26uDEuF","ordem":9,"plataformas":["instagram_story_ze.sk8","facebook_story_qr"],"preco_confirmado_em":"2026-12-10","preco_pix":"R$ 264,39","produto":"Shape Milk Girassol 8.0","slot_ordem_inquebravel":"6-8 (skate)","status":"pronto_nao_postado_confirmado_2026-12-10_12h48"},{"arquivo_local":"~/workspace/your_files/sessao-skatistas-2026-12-11/03-shape-milk-rosa-825.mp4","bloqueio":"NÃO POSTAR — vídeo ilustrado, sem foto real exata do anúncio. Resolver em P03 primeiro.","foto_real":false,"id":"Q10","link":"https://meli.la/1vhcWhk","ordem":10,"plataformas":["instagram_story_ze.sk8","facebook_story_qr"],"preco_confirmado_em":"2026-12-10 (reconfirmar: cartão posterior mostrou R$ 256,29 sem Pix)","preco_pix":"R$ 246,29","produto":"Shape Milk Rosa 8.25","slot_ordem_inquebravel":"6-8 (skate)","status":"bloqueado_sem_foto_real"}],"fonte_print_painel":"2026-12-10T22:29-03:00","gerado_em":"2026-12-11T02:38:00-03:00","pendencias":[{"acao_segura":"Só guiar o passo a passo. Nunca pedir nem registrar o valor do código no chat.","area":"Bilu / Compartilhar","detalhe":"Painel → Compartilhar: criar o código (≥16 caracteres), salvar como secret OWNER_ADMIN_TOKEN no Supabase Bilu e tocar em 'Testar com o servidor'. Teste automático relatado pelo Claude falhou em 4 pontos (C-024, não executado).","evidencia":"MEMORY.md; C-024→C-022→C-023 bloqueados por falta de escopo específico nas palavras do Zé.","id":"P01","prioridade":"alta","resolver_por":"ze_manual","status":"aguardando_ze","titulo":"Código do dono / Compartilhar Bilu — teste com o servidor"},{"acao_segura":"Não gerar outro link sem necessidade. Confirmar nome+telefone no Painel → Compartilhar.","area":"Bilu / Convite","detalhe":"Link vitalício já enviado; mesmo link continua (iPhone abre via 'Tenho iPhone'). Ativação e teste real ainda não confirmados.","evidencia":"Zé, 2026-12-10 23:40 -03; link https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/links/bilu/","id":"P02","prioridade":"alta","resolver_por":"ze_manual","status":"aguardando_teste","titulo":"Irmã do Zé testar o Bilu no iPhone"},{"acao_segura":"Abrir o anúncio com login do Zé, extrair a foto real, refazer o vídeo só com ela. Nada de ilustração como foto real.","area":"itapecompra / Skate","detalhe":"Vídeo atual é ilustrado; Zé: 'Não vou publicar sem a imagem real'. Preço Pix R$ 246,29 confirmado antes; cartão posterior mostrou R$ 256,29 sem Pix — reconferir no link antes de postar.","evidencia":"https://meli.la/1vhcWhk (MLB5283353883); NAO-POSTADOS.md, 2026-12-10.","id":"P03","prioridade":"alta","resolver_por":"navegador","status":"bloqueado","titulo":"Shape Milk Rosa — obter foto real exata"},{"acao_segura":"Instalar por cima pela área do dono; não apagar dados do app antes de confirmar a conversa salva.","area":"Bilu","detalhe":"3.9.1 publicado no repo (versionCode 31, commit 23bad73cd66c9020984b0dee6ff63418b312bb75); propagação pública ainda pendente na conferência de 05:32 UTC. Testar atualização, conversa nova ao abrir, documentos, fila e atendimento.","evidencia":"Publicação 2026-12-11 02:29 -03.","id":"P04","prioridade":"alta","resolver_por":"ze_manual","status":"aguardando_teste","titulo":"Testar Bilu 3.9.1 no Motorola"},{"acao_segura":"Pedir ao Claude nova publicação do relatório (muse/COMANDOS.md, sem editar o arquivo). Nunca colar dado de cliente no repo público.","area":"Painel / Dashboard","detalhe":"O print mostra 'Bilu Versão 3.4.2' e 'Números de 10/12 às 22:29', mas o Bilu publicado já é 3.9.1. O dashboard depende do dados.enc.json publicado pelo Claude; sem nova publicação, o painel fica velho.","evidencia":"Print enviado por Zé 2026-12-11 02:38 -03; dashboard.js busca ./dados.enc.json cifrado.","id":"P05","prioridade":"media","resolver_por":"claude","status":"aberto","titulo":"Painel mostra Bilu 3.4.2 e números de 10/12 às 22:29 — fonte desatualizada"},{"acao_segura":"Só executar depois que o Zé confirmar o escopo com as próprias palavras.","area":"Ponte Muse–Claude","detalhe":"Execução bloqueada duas vezes na verificação (2026-12-10 22:31–22:32 -03) por falta de escopo específico nas palavras do Zé. Não compilar versões do Claude com janela/espelho sobre o Bilu atual sem confirmação específica.","evidencia":"Repo vcp-midias, branch ccr-ee62a013-ujidq8, pasta muse/.","id":"P06","prioridade":"media","resolver_por":"muse","status":"bloqueado","titulo":"Ponte C-024 → C-022 → C-023 parada"},{"acao_segura":"Confirmar item por item antes de apagar; não apagar em lote sem conferir.","area":"Instagram / Facebook","detalhe":"Reels errados publicados em 2026-12-09 no Instagram @ze.sk8 e na Página Facebook. Apagar exige app/navegador logado do Zé.","evidencia":"Reel Parafusadeira @ze.sk8: https://www.instagram.com/reel/DgtqN2EsZZY/","id":"P07","prioridade":"baixa","resolver_por":"ze_manual","status":"aberto","titulo":"Apagar reels errados (Parafusadeira / JBL Go 5 / Protetor Neutrogena)"},{"acao_segura":"Reconciliar links/imagens faltantes antes de qualquer publicação.","area":"itapecompra / Vitrine","detalhe":"Leva de 2026-12-10: 28 links novos, vitrine local com 63 itens; só 6 com foto real conferida entraram. Pack de 60 tem divergência (28 com link, 32 faltantes). Publicar só com aprovação do Zé e preços/fotos conferidos.","evidencia":"~/workspace/goals/affiliate-program-signups/hidden_files/links-2026-12-10.md","id":"P08","prioridade":"media","resolver_por":"muse","status":"aberto","titulo":"Vitrine 63 produtos local, ainda não publicada (ao vivo: 37)"}],"regras_publicacao":{"confirmacao_no_app":"Cada item só vai para publicação depois do Zé tocar em 'Confirmar publicação' no app. A confirmação gera uma tarefa de publicação (tarefas/PUB-*.json) — não publica sozinha.","facebook":"Story da Página não tem figurinha/botão de link clicável (verificado 09/12/2026). Usar QR como fallback; nunca prometer link clicável no Facebook.","figurinha_instagram":"VER OFERTA em x=0,5, y=0,833, scale=0,85; vídeo sem zoom/pan para não desalinhar.","ordem_inquebravel":"Slot 1 ANUNCIE AQUI premium publica primeiro ou nada publica. Fonte: ~/workspace/your_files/padroes-marketing.md seção 12 e ~/workspace/your_files/stories-ordem-inquebravel/SEQUENCIA.md.","selo":"Somente PUBLICIDADE. Nunca escrever 'afiliado' no material público.","tts_legenda":"Narração TTS: 'sqeitista' (sem u); legenda escrita: 'skatista'. Pronúncia 'itape' = i-ta-pê.","um_por_vez":"Um cartão de aprovação por vez; sem rajada (lição do Daily Limit Reached em 09 e 10/12/2026)."},"versao":"0.1.0-local"}
+{
+  "analytics": {
+    "atualizado_em": "2026-12-11T02:45:00-03:00",
+    "combinado": {
+      "alcance": 1109,
+      "interacoes": 187,
+      "leads_direct": null,
+      "seguidores": 420,
+      "seguidores_status": "completo — ambas as contas com dados de 2026-12-11 02:45 -03",
+      "toques_link": null,
+      "visitas_perfil": 61,
+      "visualizacoes": 5189
+    },
+    "fonte": "Instagram Insights, últimos 7 dias, lido 2026-12-11 02:45 -03",
+    "fontes_futuras": [
+      "dados.enc.json cifrado do dashboard atual (só abre no aparelho do Zé, após a senha do painel)",
+      "Instagram Graph API / insights por conta (requer token oficial e leitura por conta)",
+      "Facebook Page Insights (página Vibe Coding Process)"
+    ],
+    "janela": "Últimos 7 dias — lido em 2026-12-11 02:45 -03 (Instagram Insights, por conta).",
+    "nao_fazer": [
+      "Não somar seguidores de datas diferentes.",
+      "Não usar follower_count de post antigo (ex.: 2021) como seguidor atual.",
+      "Não preencher views/alcance com zero quando o dado é 'sem dado'."
+    ],
+    "regra_combinado": "Somar só quando as duas contas têm o mesmo indicador, mesma janela e mesma fonte. Se uma conta está null, o combinado é 'parcial' e mostra qual conta falta."
+  },
+  "aviso": "Analytics atualizados em 2026-12-11 02:45 -03 (últimos 7 dias, Instagram Insights). Números sem fonte datada ficam null — nunca inventar.",
+  "contas": [
+    {
+      "alcance": 746,
+      "conteudos": null,
+      "crescimento": null,
+      "handle": "@vibecodingprocess",
+      "id": "vibecodingprocess",
+      "instagram_id": "17841410081315543",
+      "interacoes": 62,
+      "leads_direct": null,
+      "seguidores": 9,
+      "seguidores_atualizado": true,
+      "seguidores_fonte": "Instagram Insights, últimos 7 dias, lido 2026-12-11 02:45 -03",
+      "toques_link": null,
+      "visitas_perfil": 29,
+      "visualizacoes": 1244
+    },
+    {
+      "alcance": 363,
+      "conteudos": null,
+      "crescimento": 2,
+      "handle": "@ze.sk8",
+      "id": "ze.sk8",
+      "instagram_id": "17841405967284648",
+      "interacoes": 125,
+      "leads_direct": null,
+      "seguidores": 411,
+      "seguidores_atualizado": true,
+      "seguidores_fonte": "Instagram Insights, últimos 7 dias, lido 2026-12-11 02:45 -03",
+      "toques_link": null,
+      "visitas_perfil": 32,
+      "visualizacoes": 3945
+    }
+  ],
+  "fila_posts": [
+    {
+      "arquivo_local": "~/workspace/your_files/manual-stories-nao-postados-2026-12-10/01-shape-tilt.mp4",
+      "bloqueio": null,
+      "foto_real": true,
+      "id": "Q01",
+      "link": "https://meli.la/1Z7SkDV",
+      "ordem": 1,
+      "plataformas": [
+        "instagram_story_ze.sk8",
+        "facebook_story_qr"
+      ],
+      "preco_confirmado_em": "2026-12-10",
+      "preco_pix": "R$ 169,99",
+      "produto": "Shape Tilt Maple Canadense 8.25",
+      "slot_ordem_inquebravel": "6-8 (skate)",
+      "status": "pronto_nao_postado_confirmado_2026-12-10_12h48"
+    },
+    {
+      "arquivo_local": "~/workspace/your_files/manual-stories-nao-postados-2026-12-10/02-shape-element.mp4",
+      "bloqueio": "Preço no link — reconferir antes de postar.",
+      "foto_real": true,
+      "id": "Q02",
+      "link": "https://meli.la/2G9yQuy",
+      "ordem": 2,
+      "plataformas": [
+        "instagram_story_ze.sk8",
+        "facebook_story_qr"
+      ],
+      "preco_confirmado_em": null,
+      "preco_pix": null,
+      "produto": "Shape Element",
+      "slot_ordem_inquebravel": "6-8 (skate)",
+      "status": "pronto_nao_postado_confirmado_2026-12-10_12h48"
+    },
+    {
+      "arquivo_local": "~/workspace/your_files/manual-stories-nao-postados-2026-12-10/03-truck-independent.mp4",
+      "bloqueio": "Preço no link — reconferir antes de postar.",
+      "foto_real": true,
+      "id": "Q03",
+      "link": "https://meli.la/1bJHMy9",
+      "ordem": 3,
+      "plataformas": [
+        "instagram_story_ze.sk8",
+        "facebook_story_qr"
+      ],
+      "preco_confirmado_em": null,
+      "preco_pix": null,
+      "produto": "Truck Independent",
+      "slot_ordem_inquebravel": "6-8 (skate)",
+      "status": "pronto_nao_postado_confirmado_2026-12-10_12h48"
+    },
+    {
+      "arquivo_local": "~/workspace/your_files/manual-stories-nao-postados-2026-12-10/04-lixa-jessup.mp4",
+      "bloqueio": "Preço no link — reconferir antes de postar.",
+      "foto_real": true,
+      "id": "Q04",
+      "link": "https://meli.la/1ystyGR",
+      "ordem": 4,
+      "plataformas": [
+        "instagram_story_ze.sk8",
+        "facebook_story_qr"
+      ],
+      "preco_confirmado_em": null,
+      "preco_pix": null,
+      "produto": "Lixa Jessup",
+      "slot_ordem_inquebravel": "6-8 (skate)",
+      "status": "pronto_nao_postado_confirmado_2026-12-10_12h48"
+    },
+    {
+      "arquivo_local": "~/workspace/your_files/manual-stories-nao-postados-2026-12-10/05-camiseta-santa-cruz.mp4",
+      "bloqueio": "Preço no link — reconferir antes de postar.",
+      "foto_real": true,
+      "id": "Q05",
+      "link": "https://meli.la/2owu8Dm",
+      "ordem": 5,
+      "plataformas": [
+        "instagram_story_ze.sk8",
+        "facebook_story_qr"
+      ],
+      "preco_confirmado_em": null,
+      "preco_pix": null,
+      "produto": "Camiseta Santa Cruz",
+      "slot_ordem_inquebravel": "13-15 (área skatista extensa)",
+      "status": "pronto_nao_postado_confirmado_2026-12-10_12h48"
+    },
+    {
+      "arquivo_local": "~/workspace/your_files/manual-stories-nao-postados-2026-12-10/06-truck-stronger.mp4",
+      "bloqueio": "Preço no link — reconferir antes de postar.",
+      "foto_real": true,
+      "id": "Q06",
+      "link": "https://meli.la/2CSAf69",
+      "ordem": 6,
+      "plataformas": [
+        "instagram_story_ze.sk8",
+        "facebook_story_qr"
+      ],
+      "preco_confirmado_em": null,
+      "preco_pix": null,
+      "produto": "Truck Stronger",
+      "slot_ordem_inquebravel": "6-8 (skate)",
+      "status": "pronto_nao_postado_confirmado_2026-12-10_12h48"
+    },
+    {
+      "arquivo_local": "~/workspace/your_files/sessao-skatistas-2026-12-11/04-rolamento-bones-reds-pedrinha.mp4",
+      "bloqueio": "Preço no link — reconferir antes de postar. Não duplicar com o Bones antigo (04-rolamento-bones.mp4).",
+      "foto_real": true,
+      "id": "Q07",
+      "link": "https://meli.la/1LW9Gn1",
+      "ordem": 7,
+      "plataformas": [
+        "instagram_story_ze.sk8",
+        "facebook_story_qr"
+      ],
+      "preco_confirmado_em": null,
+      "preco_pix": null,
+      "produto": "Rolamento Bones Reds",
+      "slot_ordem_inquebravel": "6-8 (skate)",
+      "status": "pronto_nao_postado_confirmado_2026-12-10_12h48"
+    },
+    {
+      "arquivo_local": "~/workspace/your_files/manual-stories-nao-postados-2026-12-10/08-rolamento-tilt-gold.mp4",
+      "bloqueio": null,
+      "foto_real": true,
+      "id": "Q08",
+      "link": "https://meli.la/1AAuvx3",
+      "ordem": 8,
+      "plataformas": [
+        "instagram_story_ze.sk8",
+        "facebook_story_qr"
+      ],
+      "preco_confirmado_em": "2026-12-10",
+      "preco_pix": "R$ 44,53",
+      "produto": "Rolamento Tilt Gold",
+      "slot_ordem_inquebravel": "6-8 (skate)",
+      "status": "pronto_nao_postado_confirmado_2026-12-10_12h48"
+    },
+    {
+      "arquivo_local": "~/workspace/your_files/sessao-skatistas-2026-12-11/02-shape-milk-girassol-80.mp4",
+      "bloqueio": null,
+      "foto_real": true,
+      "id": "Q09",
+      "link": "https://meli.la/26uDEuF",
+      "ordem": 9,
+      "plataformas": [
+        "instagram_story_ze.sk8",
+        "facebook_story_qr"
+      ],
+      "preco_confirmado_em": "2026-12-10",
+      "preco_pix": "R$ 264,39",
+      "produto": "Shape Milk Girassol 8.0",
+      "slot_ordem_inquebravel": "6-8 (skate)",
+      "status": "pronto_nao_postado_confirmado_2026-12-10_12h48"
+    },
+    {
+      "arquivo_local": "~/workspace/your_files/sessao-skatistas-2026-12-11/03-shape-milk-rosa-825.mp4",
+      "bloqueio": "NÃO POSTAR — vídeo ilustrado, sem foto real exata do anúncio. Resolver em P03 primeiro.",
+      "foto_real": false,
+      "id": "Q10",
+      "link": "https://meli.la/1vhcWhk",
+      "ordem": 10,
+      "plataformas": [
+        "instagram_story_ze.sk8",
+        "facebook_story_qr"
+      ],
+      "preco_confirmado_em": "2026-12-10 (reconfirmar: cartão posterior mostrou R$ 256,29 sem Pix)",
+      "preco_pix": "R$ 246,29",
+      "produto": "Shape Milk Rosa 8.25",
+      "slot_ordem_inquebravel": "6-8 (skate)",
+      "status": "bloqueado_sem_foto_real"
+    }
+  ],
+  "fonte_print_painel": "2026-12-10T22:29-03:00",
+  "gerado_em": "2026-12-11T02:45:00-03:00",
+  "pendencias": [
+    {
+      "acao_segura": "Só guiar o passo a passo. Nunca pedir nem registrar o valor do código no chat.",
+      "area": "Bilu / Compartilhar",
+      "detalhe": "Painel → Compartilhar: criar o código (≥16 caracteres), salvar como secret OWNER_ADMIN_TOKEN no Supabase Bilu e tocar em 'Testar com o servidor'. Teste automático relatado pelo Claude falhou em 4 pontos (C-024, não executado).",
+      "evidencia": "MEMORY.md; C-024→C-022→C-023 bloqueados por falta de escopo específico nas palavras do Zé.",
+      "id": "P01",
+      "prioridade": "alta",
+      "resolver_por": "ze_manual",
+      "status": "aguardando_ze",
+      "titulo": "Código do dono / Compartilhar Bilu — teste com o servidor"
+    },
+    {
+      "acao_segura": "Não gerar outro link sem necessidade. Confirmar nome+telefone no Painel → Compartilhar.",
+      "area": "Bilu / Convite",
+      "detalhe": "Link vitalício já enviado; mesmo link continua (iPhone abre via 'Tenho iPhone'). Ativação e teste real ainda não confirmados.",
+      "evidencia": "Zé, 2026-12-10 23:40 -03; link https://joserobertoleitejunior-a11y.github.io/vibecodingprocess/links/bilu/",
+      "id": "P02",
+      "prioridade": "alta",
+      "resolver_por": "ze_manual",
+      "status": "aguardando_teste",
+      "titulo": "Irmã do Zé testar o Bilu no iPhone"
+    },
+    {
+      "acao_segura": "Abrir o anúncio com login do Zé, extrair a foto real, refazer o vídeo só com ela. Nada de ilustração como foto real.",
+      "area": "itapecompra / Skate",
+      "detalhe": "Vídeo atual é ilustrado; Zé: 'Não vou publicar sem a imagem real'. Preço Pix R$ 246,29 confirmado antes; cartão posterior mostrou R$ 256,29 sem Pix — reconferir no link antes de postar.",
+      "evidencia": "https://meli.la/1vhcWhk (MLB5283353883); NAO-POSTADOS.md, 2026-12-10.",
+      "id": "P03",
+      "prioridade": "alta",
+      "resolver_por": "navegador",
+      "status": "bloqueado",
+      "titulo": "Shape Milk Rosa — obter foto real exata"
+    },
+    {
+      "acao_segura": "Instalar por cima pela área do dono; não apagar dados do app antes de confirmar a conversa salva.",
+      "area": "Bilu",
+      "detalhe": "3.9.1 publicado no repo (versionCode 31, commit 23bad73cd66c9020984b0dee6ff63418b312bb75); propagação pública ainda pendente na conferência de 05:32 UTC. Testar atualização, conversa nova ao abrir, documentos, fila e atendimento.",
+      "evidencia": "Publicação 2026-12-11 02:29 -03.",
+      "id": "P04",
+      "prioridade": "alta",
+      "resolver_por": "ze_manual",
+      "status": "aguardando_teste",
+      "titulo": "Testar Bilu 3.9.1 no Motorola"
+    },
+    {
+      "acao_segura": "Pedir ao Claude nova publicação do relatório (muse/COMANDOS.md, sem editar o arquivo). Nunca colar dado de cliente no repo público.",
+      "area": "Painel / Dashboard",
+      "detalhe": "O print mostra 'Bilu Versão 3.4.2' e 'Números de 10/12 às 22:29', mas o Bilu publicado já é 3.9.1. O dashboard depende do dados.enc.json publicado pelo Claude; sem nova publicação, o painel fica velho.",
+      "evidencia": "Print enviado por Zé 2026-12-11 02:38 -03; dashboard.js busca ./dados.enc.json cifrado.",
+      "id": "P05",
+      "prioridade": "media",
+      "resolver_por": "claude",
+      "status": "aberto",
+      "titulo": "Painel mostra Bilu 3.4.2 e números de 10/12 às 22:29 — fonte desatualizada"
+    },
+    {
+      "acao_segura": "Só executar depois que o Zé confirmar o escopo com as próprias palavras.",
+      "area": "Ponte Muse–Claude",
+      "detalhe": "Execução bloqueada duas vezes na verificação (2026-12-10 22:31–22:32 -03) por falta de escopo específico nas palavras do Zé. Não compilar versões do Claude com janela/espelho sobre o Bilu atual sem confirmação específica.",
+      "evidencia": "Repo vcp-midias, branch ccr-ee62a013-ujidq8, pasta muse/.",
+      "id": "P06",
+      "prioridade": "media",
+      "resolver_por": "muse",
+      "status": "bloqueado",
+      "titulo": "Ponte C-024 → C-022 → C-023 parada"
+    },
+    {
+      "acao_segura": "Confirmar item por item antes de apagar; não apagar em lote sem conferir.",
+      "area": "Instagram / Facebook",
+      "detalhe": "Reels errados publicados em 2026-12-09 no Instagram @ze.sk8 e na Página Facebook. Apagar exige app/navegador logado do Zé.",
+      "evidencia": "Reel Parafusadeira @ze.sk8: https://www.instagram.com/reel/DgtqN2EsZZY/",
+      "id": "P07",
+      "prioridade": "baixa",
+      "resolver_por": "ze_manual",
+      "status": "aberto",
+      "titulo": "Apagar reels errados (Parafusadeira / JBL Go 5 / Protetor Neutrogena)"
+    },
+    {
+      "acao_segura": "Reconciliar links/imagens faltantes antes de qualquer publicação.",
+      "area": "itapecompra / Vitrine",
+      "detalhe": "Leva de 2026-12-10: 28 links novos, vitrine local com 63 itens; só 6 com foto real conferida entraram. Pack de 60 tem divergência (28 com link, 32 faltantes). Publicar só com aprovação do Zé e preços/fotos conferidos.",
+      "evidencia": "~/workspace/goals/affiliate-program-signups/hidden_files/links-2026-12-10.md",
+      "id": "P08",
+      "prioridade": "media",
+      "resolver_por": "muse",
+      "status": "aberto",
+      "titulo": "Vitrine 63 produtos local, ainda não publicada (ao vivo: 37)"
+    }
+  ],
+  "regras_publicacao": {
+    "confirmacao_no_app": "Cada item só vai para publicação depois do Zé tocar em 'Confirmar publicação' no app. A confirmação gera uma tarefa de publicação (tarefas/PUB-*.json) — não publica sozinha.",
+    "facebook": "Story da Página não tem figurinha/botão de link clicável (verificado 09/12/2026). Usar QR como fallback; nunca prometer link clicável no Facebook.",
+    "figurinha_instagram": "VER OFERTA em x=0,5, y=0,833, scale=0,85; vídeo sem zoom/pan para não desalinhar.",
+    "ordem_inquebravel": "Slot 1 ANUNCIE AQUI premium publica primeiro ou nada publica. Fonte: ~/workspace/your_files/padroes-marketing.md seção 12 e ~/workspace/your_files/stories-ordem-inquebravel/SEQUENCIA.md.",
+    "selo": "Somente PUBLICIDADE. Nunca escrever 'afiliado' no material público.",
+    "tts_legenda": "Narração TTS: 'sqeitista' (sem u); legenda escrita: 'skatista'. Pronúncia 'itape' = i-ta-pê.",
+    "um_por_vez": "Um cartão de aprovação por vez; sem rajada (lição do Daily Limit Reached em 09 e 10/12/2026)."
+  },
+  "versao": "0.2.0-analytics-7d"
+}

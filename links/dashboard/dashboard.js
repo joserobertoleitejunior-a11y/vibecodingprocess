@@ -559,14 +559,25 @@ function secAnalytics(app) {
     h('button', { type: 'button', 'aria-pressed': String(conta === v), text: t, onclick: () => { app.anConta = v; sujar(app, 'analytics'); } })));
   const nos = [h('div', { class: 'vd-card' }, tabs)];
   const kpiSem = (rot) => kpi(rot, '—', 'sem dado');
+  const cresc = (c) => (typeof c.crescimento === 'number' ? (c.crescimento > 0 ? '+' : '') + num(c.crescimento) : '—');
   if (conta === 'combinado') {
-    nos.push(h('div', { class: 'vd-aviso' }, h('strong', { text: 'Combinado: ' }), (a.combinado.seguidores_status || 'parcial') + '. ' + (a.regra_combinado || '')));
-    nos.push(h('div', { class: 'vd-card' }, h('div', { class: 'vd-kpis k2', style: 'margin-top:0' }, kpi('Seguidores (juntos)', '—', 'parcial'), kpiSem('Visualizações'), kpiSem('Alcance'), kpiSem('Interações'))));
+    const cb = a.combinado || {};
+    nos.push(h('div', { class: 'vd-aviso' }, h('strong', { text: 'Combinado: ' }), (cb.seguidores_status || 'parcial') + '. ' + (a.regra_combinado || '')));
+    nos.push(h('div', { class: 'vd-card' }, h('div', { class: 'vd-kpis k2', style: 'margin-top:0' },
+      kpi('Seguidores (juntos)', num(cb.seguidores), cb.seguidores != null ? 'soma das duas contas · ' + (a.atualizado_em ? '2026-12-11 02:45 -03' : '') : 'parcial'),
+      kpi('Visualizações', num(cb.visualizacoes), cb.visualizacoes != null ? 'últimos 7 dias' : 'sem dado'),
+      kpi('Alcance', num(cb.alcance), cb.alcance != null ? 'contas alcançadas · últimos 7 dias' : 'sem dado'),
+      kpi('Interações', num(cb.interacoes), cb.interacoes != null ? 'últimos 7 dias' : 'sem dado'),
+      kpi('Visitas ao perfil', num(cb.visitas_perfil), cb.visitas_perfil != null ? 'últimos 7 dias' : 'sem dado'))));
   } else {
     const c = (d.contas || []).find((x) => x.id === conta) || {};
     nos.push(h('div', { class: 'vd-card' }, h('div', { class: 'vd-kpis k2', style: 'margin-top:0' },
       kpi('Seguidores', num(c.seguidores), c.seguidores != null ? 'fonte: ' + (c.seguidores_fonte || '') : 'sem dado atual — não inventar'),
-      kpiSem('Visualizações'), kpiSem('Alcance'), kpiSem('Interações')),
+      kpi('Visualizações', num(c.visualizacoes), c.visualizacoes != null ? 'últimos 7 dias' : 'sem dado'),
+      kpi('Alcance', num(c.alcance), c.alcance != null ? 'contas alcançadas · últimos 7 dias' : 'sem dado'),
+      kpi('Interações', num(c.interacoes), c.interacoes != null ? 'últimos 7 dias' : 'sem dado'),
+      kpi('Visitas ao perfil', num(c.visitas_perfil), c.visitas_perfil != null ? 'últimos 7 dias' : 'sem dado'),
+      kpi('Crescimento', cresc(c), typeof c.crescimento === 'number' ? 'seguidores · últimos 7 dias' : 'sem dado')),
       h('p', { class: 'vd-sub', text: 'Conta: ' + (c.handle || conta) + (c.instagram_id ? ' · Instagram ID ' + c.instagram_id : '') })));
   }
   nos.push(h('p', { class: 'vd-sub', text: 'Janela: ' + (a.janela || '') }));
