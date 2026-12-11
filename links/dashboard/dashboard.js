@@ -465,9 +465,12 @@ const pendenciasZe = (d) => (d && Array.isArray(d.pendencias) ? d.pendencias.fil
 /* ---------- painel interativo (pendências, fila de posts, analytics) ----------
    Dados em ./painel-interativo-dados.json — só texto do protótipo: pendências,
    fila de posts com links meli.la e analytics (número sem fonte fica null,
-   nunca inventado). Nada aqui publica, envia, gasta ou cobra: Resolver e
-   Confirmar publicação só criam um rascunho (arquivo TASK- ou PUB- em .json) para baixar
-   e aprovar. Funciona mesmo sem os números cifrados. */
+   nunca inventado). Resolver só cria um rascunho (arquivo TASK- em .json).
+   Confirmar publicação é DIRETO desde 11/12: enfileira e aprova o item na
+   fila do Supabase (Edge Function painel-publicacao, código do dono pedido
+   1x por sessão, só em memória); o worker do Muse publica UM por vez, com
+   o gate do slot 1. Se a API falhar, volta o rascunho PUB-*.json para baixar.
+   Funciona mesmo sem os números cifrados. */
 const LS_INTERATIVO = 'vcp-dash-interativo-v1';
 const REGRAS_TAREFA = ['Não publicar, enviar, gastar ou cobrar sem confirmação do Zé.', 'Não colocar preço, Pix, senha, token ou dado de cliente em repo público.'];
 function baixarJson(nome, obj) {
@@ -489,11 +492,12 @@ async function carregarInterativo(app) {
     app.interativo = ler(LS_INTERATIVO);
   }
   app.interativoCarregado = true;
+  carregarStatusFila(app); // só lê a fila se o código do dono já estiver na sessão; nunca pede código aqui
   sujar(app, 'pendencias', 'fila', 'analytics', 'menu');
 }
 function tarefasCriadas(app) {
   if (!app.tarefasCriadas.length) return [];
-  return [cartao('Tarefas criadas nesta sessão', 'Rascunhos — nada foi executado, publicado ou gasto. Baixe o arquivo e aprove.',
+  return [cartao('Tarefas criadas nesta sessão', 'Rascunhos e aprovações desta sessão — o rascunho baixa o arquivo; a aprovação direta entra na fila do Supabase (nada publica sozinho).',
     ...app.tarefasCriadas.map((t) => h('div', { class: 'vd-kv' }, h('div', null,
       h('span', { class: 'k', text: t.id }),
       h('span', { class: 'v', text: t.titulo }),
@@ -506,11 +510,81 @@ function resolverPendencia(app, p) {
   baixarJson(t.id + '.json', t);
   sujar(app, 'pendencias');
 }
-function confirmarPost(app, q) {
+/* ---------- publicação direta painel → fila no Supabase ----------
+   Edge Function painel-publicacao (já deployada): o painel só enfileira e
+   aprova; quem publica é o worker do Muse, UM item por vez, com o gate do
+   slot 1 (ANUNCIE AQUI primeiro ou nada publica). A fila do Supabase já tem
+   os itens A01/Q01–Q10 semeados (SQL 05): confirmar APROVA a linha que já
+   existe (o banco recusa queue_item_id duplicado ativo na sequência).
+   Só enfileira quando o item ainda não tem linha na fila. Sem API ou sem
+   código do dono, volta o rascunho PUB-*.json de antes para baixar.
+   O código do dono é pedido UMA vez por sessão (prompt do navegador) e
+   guardado SÓ em memória — nunca em localStorage, cookie, URL ou arquivo. */
+const URL_PAINEL_PUBLICACAO = 'https://bkvyguvlebtrznqsyaob.supabase.co/functions/v1/painel-publicacao';
+let codigoDonoSessao = null;
+function pedirCodigoDono() {
+  if (codigoDonoSessao) return codigoDonoSessao;
+  const c = window.prompt('Código do dono (o mesmo do Compartilhar, ≥16 caracteres):');
+  if (c && c.trim().length >= 16) { codigoDonoSessao = c.trim(); return codigoDonoSessao; }
+  return null;
+}
+async function apiPainel(caminho, metodo = 'GET', corpo = null) {
+  const codigo = pedirCodigoDono();
+  if (!codigo) throw new Error('sem_codigo_dono');
+  const r = await fetch(URL_PAINEL_PUBLICACAO + caminho, {
+    method: metodo,
+    headers: { 'content-type': 'application/json', 'x-owner-code': codigo },
+    body: corpo ? JSON.stringify(corpo) : null,
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || ('http ' + r.status));
+  return d;
+}
+// Status real da fila (chamar em carregarInterativo / Atualizar e após confirmar).
+async function carregarStatusFila(app) {
+  if (!codigoDonoSessao) return false; // sem código na sessão, não pede na carga inicial
+  try {
+    const d = await apiPainel('/v1/painel/fila?sequence_id=2026-12-11');
+    app.statusFila = {};
+    for (const row of d.fila || []) app.statusFila[row.queue_item_id] = row;
+  } catch (e) { app.statusFila = null; return false; }
+  sujar(app, 'fila');
+  return true;
+}
+async function confirmarPost(app, q) {
   if (String(q.status || '').startsWith('bloqueado')) return;
-  const t = { id: 'PUB-' + q.id + '-' + Date.now(), tipo: 'confirmar_publicacao', post: q.id, produto: q.produto, link: q.link, arquivo_local: q.arquivo_local, plataformas: q.plataformas, slot: q.slot_ordem_inquebravel, criado_em: new Date().toISOString(), status: 'confirmado_no_app_aguardando_publicacao', regras: ['Gate: ANUNCIE AQUI (slot 1) primeiro ou nada publica.', 'Um cartão de aprovação por vez; reconferir o preço no link antes de postar.', 'Facebook: QR, sem link clicável.', 'Selo somente PUBLICIDADE.'] };
-  app.tarefasCriadas.unshift(t);
-  baixarJson(t.id + '.json', t);
+  const regras = ['Gate: ANUNCIE AQUI (slot 1) primeiro ou nada publica.', 'Um cartão de aprovação por vez; reconferir o preço no link antes de postar.', 'Facebook: QR, sem link clicável.', 'Selo somente PUBLICIDADE.'];
+  const publicId = 'PUB-' + q.id + '-' + Date.now();
+  const rascunho = (erro) => {
+    const t = { id: publicId, tipo: 'confirmar_publicacao', post: q.id, produto: q.produto, link: q.link, arquivo_local: q.arquivo_local, plataformas: q.plataformas, slot: q.slot_ordem_inquebravel, criado_em: new Date().toISOString(), status: 'confirmado_no_app_aguardando_publicacao', regras, erro_api: erro || undefined };
+    app.tarefasCriadas.unshift(t);
+    baixarJson(t.id + '.json', t);
+    sujar(app, 'fila');
+  };
+  try {
+    if (!pedirCodigoDono()) { rascunho('sem_codigo_dono'); return; }
+    await carregarStatusFila(app);
+    const linha = app.statusFila && app.statusFila[q.id];
+    if (linha && linha.status === 'aguardando_aprovacao') {
+      await apiPainel('/v1/painel/aprovar', 'POST', { id: linha.id });
+      app.tarefasCriadas.unshift({ id: publicId, tipo: 'confirmar_publicacao_direta', post: q.id, produto: q.produto, link: q.link, status: 'aprovado_na_fila', criado_em: new Date().toISOString(), regras });
+    } else if (linha) {
+      app.tarefasCriadas.unshift({ id: publicId, tipo: 'confirmar_publicacao_direta', post: q.id, produto: q.produto, link: q.link, status: 'ja_na_fila_' + linha.status, criado_em: new Date().toISOString(), regras });
+    } else {
+      // Item novo, sem linha na fila: enfileira + aprova.
+      const slot = Number(String(q.slot_ordem_inquebravel || '').split('-')[0]) || 6;
+      const enq = await apiPainel('/v1/painel/enqueue', 'POST', {
+        public_id: publicId, sequence_id: '2026-12-11', slot, queue_item_id: q.id,
+        produto: q.produto, link: q.link || null, arquivo_local: q.arquivo_local,
+        plataformas: q.plataformas, instagram_account_id: '17841405967284648',
+        facebook_page_id: '1601612956350157', preco_pix: q.preco_pix || null,
+        foto_real: q.foto_real === true,
+      });
+      await apiPainel('/v1/painel/aprovar', 'POST', { id: enq.id });
+      app.tarefasCriadas.unshift({ id: publicId, tipo: 'confirmar_publicacao_direta', post: q.id, produto: q.produto, link: q.link, status: 'aprovado_na_fila', criado_em: new Date().toISOString(), regras });
+    }
+    await carregarStatusFila(app);
+  } catch (e) { rascunho(String(e.message || e)); return; }
   sujar(app, 'fila');
 }
 function secPendenciasInterativas(app) {
@@ -538,7 +612,7 @@ function secFilaPosts(app) {
   for (const q of d.fila_posts) {
     const bloq = String(q.status || '').startsWith('bloqueado');
     const link = urlSegura(q.link);
-    const c = cartao(q.ordem + '. ' + q.produto, (q.preco_pix ? 'Preço Pix ' + q.preco_pix + ' · ' : 'Preço no link · ') + 'foto real: ' + (q.foto_real ? 'sim' : 'NÃO') + ' · slot ' + q.slot_ordem_inquebravel,
+    const c = cartao(q.ordem + '. ' + q.produto, (q.preco_pix ? 'Preço Pix ' + q.preco_pix + ' · ' : 'Preço no link · ') + 'foto real: ' + (q.foto_real ? 'sim' : 'NÃO') + ' · slot ' + q.slot_ordem_inquebravel + (app.statusFila && app.statusFila[q.id] ? ' · fila: ' + app.statusFila[q.id].status : ''),
       q.bloqueio ? h('div', { class: 'vd-aviso', text: q.bloqueio }) : null,
       link ? h('div', { class: 'vd-rodape', style: 'margin-top:0' }, h('a', { class: 'vd-btn', href: link, target: '_blank', rel: 'noopener noreferrer' }, h('span', { text: 'Abrir o anúncio' }))) : null);
     const b = botao(bloq ? 'Bloqueado — ver P03' : 'Confirmar publicação', () => confirmarPost(app, q), { ouro: !bloq });
