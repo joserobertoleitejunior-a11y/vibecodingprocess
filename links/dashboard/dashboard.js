@@ -427,7 +427,7 @@ function secSistemas(d) {
    Depois da senha aparece o MENU (um botão por área). Cada área abre numa tela só dela.
    Compartilhar e Configurações nunca esperam pelos números: ficam disponíveis mesmo sem ativação.
    ===================================================================================================== */
-const VERSAO_PAINEL = '11/12/2026 · áreas';
+const VERSAO_PAINEL = '11/12/2026 · interativo';
 const BILU_API = 'https://bkvyguvlebtrznqsyaob.supabase.co/functions/v1/bilu-chat';
 const LS_DONO = 'vcp-dash-dono-v1';
 const LS_LINKS = 'vcp-dash-links-v1';
@@ -445,6 +445,9 @@ Object.assign(ICONES, {
   servidor: '<rect x="3.5" y="4" width="17" height="6.5" rx="2.2"/><rect x="3.5" y="13.5" width="17" height="6.5" rx="2.2"/><path d="M7.5 7.25h.01M7.5 16.75h.01M11 7.25h6M11 16.75h6"/>',
   ajustes: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   voltar: '<path d="M15 5l-7 7 7 7"/>',
+  pendencias: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+  fila: '<path d="M10 6h10M10 12h10M10 18h10"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/>',
+  analytics: '<path d="M5 20v-6M11 20V6M17 20v-9M3 20h18"/>',
   seta: '<path d="M9 5l7 7-7 7"/>',
   cadeado: '<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
   copiar: '<rect x="8.5" y="8.5" width="11" height="11" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/>',
@@ -458,6 +461,118 @@ Object.assign(ICONES, {
 const det = (titulo, ...filhos) => h('details', { class: 'vd-det' }, h('summary', { text: titulo }), h('div', { class: 'corpo' }, ...filhos));
 const carregando = (txt) => h('div', { class: 'vd-load' }, h('span', { class: 'vd-spin' }), h('span', { text: txt }));
 const pendenciasZe = (d) => (d && Array.isArray(d.pendencias) ? d.pendencias.filter((p) => p.quem === 'Zé') : []);
+
+/* ---------- painel interativo (pendências, fila de posts, analytics) ----------
+   Dados em ./painel-interativo-dados.json — só texto do protótipo: pendências,
+   fila de posts com links meli.la e analytics (número sem fonte fica null,
+   nunca inventado). Nada aqui publica, envia, gasta ou cobra: Resolver e
+   Confirmar publicação só criam um rascunho (arquivo TASK- ou PUB- em .json) para baixar
+   e aprovar. Funciona mesmo sem os números cifrados. */
+const LS_INTERATIVO = 'vcp-dash-interativo-v1';
+const REGRAS_TAREFA = ['Não publicar, enviar, gastar ou cobrar sem confirmação do Zé.', 'Não colocar preço, Pix, senha, token ou dado de cliente em repo público.'];
+function baixarJson(nome, obj) {
+  try {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: 'application/json' }));
+    a.download = nome; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    return true;
+  } catch (e) { return false; }
+}
+async function carregarInterativo(app) {
+  try {
+    const r = await fetch(new URL('./painel-interativo-dados.json', import.meta.url), { cache: 'no-store' });
+    if (!r.ok) throw new Error('http ' + r.status);
+    app.interativo = await r.json();
+    guardar(LS_INTERATIVO, app.interativo);
+  } catch (e) {
+    app.interativo = ler(LS_INTERATIVO);
+  }
+  app.interativoCarregado = true;
+  sujar(app, 'pendencias', 'fila', 'analytics', 'menu');
+}
+function tarefasCriadas(app) {
+  if (!app.tarefasCriadas.length) return [];
+  return [cartao('Tarefas criadas nesta sessão', 'Rascunhos — nada foi executado, publicado ou gasto. Baixe o arquivo e aprove.',
+    ...app.tarefasCriadas.map((t) => h('div', { class: 'vd-kv' }, h('div', null,
+      h('span', { class: 'k', text: t.id }),
+      h('span', { class: 'v', text: t.titulo }),
+      h('div', { class: 'vd-rodape', style: 'margin-top:6px' }, botao('Baixar (.json)', () => baixarJson(t.id + '.json', t)))))))];
+}
+function resolverPendencia(app, p) {
+  const t = { id: 'TASK-' + p.id + '-' + Date.now(), tipo: 'resolver_pendencia', pendencia: p.id, titulo: p.titulo, destino: p.resolver_por, acao_segura: p.acao_segura, evidencia: p.evidencia, detalhe: p.detalhe, criado_em: new Date().toISOString(), status: 'rascunho_aguardando_confirmacao', regras: REGRAS_TAREFA };
+  if (p.resolver_por === 'claude') t.instrucao = 'Colar no chat da ponte (repo vcp-midias, branch ccr-ee62a013-ujidq8, muse/COMANDOS.md — nunca editar COMANDOS.md): ' + p.titulo + '. Evidência: ' + p.evidencia;
+  app.tarefasCriadas.unshift(t);
+  baixarJson(t.id + '.json', t);
+  sujar(app, 'pendencias');
+}
+function confirmarPost(app, q) {
+  if (String(q.status || '').startsWith('bloqueado')) return;
+  const t = { id: 'PUB-' + q.id + '-' + Date.now(), tipo: 'confirmar_publicacao', post: q.id, produto: q.produto, link: q.link, arquivo_local: q.arquivo_local, plataformas: q.plataformas, slot: q.slot_ordem_inquebravel, criado_em: new Date().toISOString(), status: 'confirmado_no_app_aguardando_publicacao', regras: ['Gate: ANUNCIE AQUI (slot 1) primeiro ou nada publica.', 'Um cartão de aprovação por vez; reconferir o preço no link antes de postar.', 'Facebook: QR, sem link clicável.', 'Selo somente PUBLICIDADE.'] };
+  app.tarefasCriadas.unshift(t);
+  baixarJson(t.id + '.json', t);
+  sujar(app, 'fila');
+}
+function secPendenciasInterativas(app) {
+  const d = app.interativo;
+  if (!app.interativoCarregado) return [cartao(null, null, carregando('Abrindo as pendências…'))];
+  if (!d || !Array.isArray(d.pendencias)) return [cartao(null, null, vazio('Não consegui abrir as pendências agora. Toque em Atualizar.'))];
+  const nos = [...tarefasCriadas(app)];
+  nos.push(h('div', { class: 'vd-aviso' }, h('strong', { text: 'Resolver cria um rascunho. ' }), 'Nada executa, publica ou gasta sozinho — a tarefa vai para Muse, Claude (ponte), navegador ou para você fazer no celular, só depois da sua confirmação.'));
+  for (const p of d.pendencias) {
+    const c = cartao(p.titulo, p.area + ' · prioridade ' + p.prioridade + ' · ' + p.status,
+      h('p', { class: 'vd-txt', text: p.detalhe }),
+      h('p', { class: 'vd-sub', text: 'Resolver por: ' + p.resolver_por + ' · ' + p.acao_segura }));
+    c.append(botao('Resolver', () => resolverPendencia(app, p), { ouro: true }));
+    nos.push(c);
+  }
+  return nos;
+}
+function secFilaPosts(app) {
+  const d = app.interativo;
+  if (!app.interativoCarregado) return [cartao(null, null, carregando('Abrindo a fila de posts…'))];
+  if (!d || !Array.isArray(d.fila_posts)) return [cartao(null, null, vazio('Não consegui abrir a fila agora. Toque em Atualizar.'))];
+  const nos = [...tarefasCriadas(app)];
+  const r = d.regras_publicacao || {};
+  nos.push(h('div', { class: 'vd-aviso' }, h('strong', { text: 'Ordem inquebrável: ' }), (r.ordem_inquebravel || 'ANUNCIE AQUI (slot 1) primeiro ou nada publica.')));
+  for (const q of d.fila_posts) {
+    const bloq = String(q.status || '').startsWith('bloqueado');
+    const link = urlSegura(q.link);
+    const c = cartao(q.ordem + '. ' + q.produto, (q.preco_pix ? 'Preço Pix ' + q.preco_pix + ' · ' : 'Preço no link · ') + 'foto real: ' + (q.foto_real ? 'sim' : 'NÃO') + ' · slot ' + q.slot_ordem_inquebravel,
+      q.bloqueio ? h('div', { class: 'vd-aviso', text: q.bloqueio }) : null,
+      link ? h('div', { class: 'vd-rodape', style: 'margin-top:0' }, h('a', { class: 'vd-btn', href: link, target: '_blank', rel: 'noopener noreferrer' }, h('span', { text: 'Abrir o anúncio' }))) : null);
+    const b = botao(bloq ? 'Bloqueado — ver P03' : 'Confirmar publicação', () => confirmarPost(app, q), { ouro: !bloq });
+    b.disabled = bloq;
+    c.append(b);
+    nos.push(c);
+  }
+  nos.push(h('p', { class: 'vd-sub', text: 'Instagram: figurinha VER OFERTA em x=0,5 · y=0,833 · scale=0,85, vídeo sem zoom/pan. Facebook: sem link clicável no story — usa QR. Selo somente PUBLICIDADE.' }));
+  return nos;
+}
+function secAnalytics(app) {
+  const d = app.interativo;
+  if (!app.interativoCarregado) return [cartao(null, null, carregando('Abrindo o analytics…'))];
+  if (!d || !d.analytics) return [cartao(null, null, vazio('Não consegui abrir o analytics agora. Toque em Atualizar.'))];
+  const a = d.analytics;
+  const conta = app.anConta || 'combinado';
+  const tabs = h('div', { class: 'vd-seg', role: 'group', 'aria-label': 'Conta' }, [['combinado', 'Juntos'], ['vibecodingprocess', '@vibecodingprocess'], ['ze.sk8', '@ze.sk8']].map(([v, t]) =>
+    h('button', { type: 'button', 'aria-pressed': String(conta === v), text: t, onclick: () => { app.anConta = v; sujar(app, 'analytics'); } })));
+  const nos = [h('div', { class: 'vd-card' }, tabs)];
+  const kpiSem = (rot) => kpi(rot, '—', 'sem dado');
+  if (conta === 'combinado') {
+    nos.push(h('div', { class: 'vd-aviso' }, h('strong', { text: 'Combinado: ' }), (a.combinado.seguidores_status || 'parcial') + '. ' + (a.regra_combinado || '')));
+    nos.push(h('div', { class: 'vd-card' }, h('div', { class: 'vd-kpis k2', style: 'margin-top:0' }, kpi('Seguidores (juntos)', '—', 'parcial'), kpiSem('Visualizações'), kpiSem('Alcance'), kpiSem('Interações'))));
+  } else {
+    const c = (d.contas || []).find((x) => x.id === conta) || {};
+    nos.push(h('div', { class: 'vd-card' }, h('div', { class: 'vd-kpis k2', style: 'margin-top:0' },
+      kpi('Seguidores', num(c.seguidores), c.seguidores != null ? 'fonte: ' + (c.seguidores_fonte || '') : 'sem dado atual — não inventar'),
+      kpiSem('Visualizações'), kpiSem('Alcance'), kpiSem('Interações')),
+      h('p', { class: 'vd-sub', text: 'Conta: ' + (c.handle || conta) + (c.instagram_id ? ' · Instagram ID ' + c.instagram_id : '') })));
+  }
+  nos.push(h('p', { class: 'vd-sub', text: 'Janela: ' + (a.janela || '') }));
+  return nos;
+}
+
 function passos(...textos) { return h('ol', { class: 'vd-passos' }, textos.map((t) => h('li', null, h('span', null, t)))); }
 
 async function copiar(texto, alvo) {
@@ -576,11 +691,14 @@ function cartaoSaudeBilu(app) {
 /* ---------- as áreas do menu (na ordem que o Zé pediu) ---------- */
 const AREAS = [
   { id: 'geral', nome: 'Visão geral', ico: 'geral', larga: true, destaque: true },
+  { id: 'pendencias', nome: 'Pendências', ico: 'pendencias' },
   { id: 'instagram', nome: 'Instagram', ico: 'instagram' },
+  { id: 'analytics', nome: 'Analytics', ico: 'analytics' },
   { id: 'videos', nome: 'Vídeos', ico: 'videos' },
   { id: 'direct', nome: 'Pedidos do Direct', ico: 'direct' },
   { id: 'sites', nome: 'Sites', ico: 'sites' },
   { id: 'itapecompra', nome: 'itapecompra', ico: 'loja' },
+  { id: 'fila', nome: 'Fila de posts', ico: 'fila' },
   { id: 'bilu', nome: 'Bilu', ico: 'bilu' },
   { id: 'compartilhar', nome: 'Compartilhar', ico: 'link' },
   { id: 'servidores', nome: 'Servidores', ico: 'servidor' },
@@ -597,6 +715,17 @@ function statusTile(app, id) {
       const n = pendenciasZe(d).length;
       return n ? n + (n === 1 ? ' coisa espera' : ' coisas esperam') + ' por você' : 'Nada esperando por você';
     }
+    case 'pendencias': {
+      const pi = app.interativo && Array.isArray(app.interativo.pendencias) ? app.interativo.pendencias.filter((x) => x.status !== 'resolvido').length : null;
+      return pi == null ? 'Resolver na hora' : pi + (pi === 1 ? ' pendência' : ' pendências');
+    }
+    case 'fila': {
+      const f = app.interativo && Array.isArray(app.interativo.fila_posts) ? app.interativo.fila_posts : null;
+      if (!f) return 'Posts que não subiram';
+      const prontos = f.filter((x) => !String(x.status || '').startsWith('bloqueado')).length;
+      return prontos + ' prontos · ' + (f.length - prontos) + ' bloqueado';
+    }
+    case 'analytics': return 'Juntos e separados';
     case 'instagram': return pronto && d.instagram && typeof d.instagram.seguidores === 'number' ? num(d.instagram.seguidores) + ' seguidores' : 'Seguidores e alcance';
     case 'videos': return pronto && d.conteudo && d.conteudo.publicacao ? (d.conteudo.publicacao.pausada ? 'Publicação pausada' : 'Publicação ligada') : 'Muse e roteiros';
     case 'direct': {
@@ -779,11 +908,16 @@ const DEFS = {
       }
       nos.push(cartao('Atalhos', 'O que você mais faz por aqui.', h('div', { class: 'vd-rodape', style: 'margin-top:0' },
         botao('Gerar convite do Bilu', () => ir(app, 'compartilhar'), { ouro: true, ico: 'link' }),
-        botao('Baixar o Bilu', () => ir(app, 'bilu'), { ico: 'bilu' }))));
+        botao('Baixar o Bilu', () => ir(app, 'bilu'), { ico: 'bilu' }),
+        botao('Resolver pendências', () => ir(app, 'pendencias'), { ico: 'pendencias' }),
+        botao('Fila de posts', () => ir(app, 'fila'), { ico: 'fila' }))));
       return nos;
     },
   },
   instagram: { construir: (app) => areaDeNumeros(app, 'Este relatório não trouxe números do Instagram.', (d) => secInstagram(d, app.ig, () => sujar(app, 'instagram'))) },
+  pendencias: { construir: (app) => secPendenciasInterativas(app) },
+  analytics: { construir: (app) => secAnalytics(app) },
+  fila: { construir: (app) => secFilaPosts(app) },
   videos: { construir: (app) => areaDeNumeros(app, 'Este relatório não trouxe números de vídeos.', secConteudo) },
   direct: { construir: (app) => areaDeNumeros(app, 'Este relatório não trouxe números do Direct.', secDirect) },
   sites: { construir: (app) => areaDeNumeros(app, 'Este relatório não trouxe a lista de sites.', secSites) },
@@ -926,6 +1060,7 @@ function bloquear() {
 }
 function atualizarTudo(app) {
   checarServidor(app);
+  carregarInterativo(app);
   if (app.par) carregar(app); else abrirDados(app);
 }
 
@@ -978,6 +1113,7 @@ function novoApp(raiz, chavePainel) {
   return {
     raiz, chavePainel, par: null, estado: 'carregando', dados: null, atualizado: null, offline: false, espera: null, erroAtivar: '',
     ocupado: false, ig: { periodo: 'tudo' }, saude: null, atual: 'menu', telas: {}, adotados: {},
+    interativo: null, interativoCarregado: false, tarefasCriadas: [], anConta: 'combinado',
     cp: { tem: !!ler(LS_DONO), modo: ler(LS_DONO) ? 'guardado' : 'sem', codigo: '', verificado: null, erroCodigo: '', trocando: false, convites: null, carregando: false, erroLista: '', ultimo: null, links: {}, aoMostrar: null },
   };
 }
@@ -1367,5 +1503,6 @@ export async function iniciar(raiz, chavePainel) {
     mostrar(app, id && app.telas[id] ? id : 'menu');
   });
   checarServidor(app);
+  carregarInterativo(app);
   await abrirDados(app);
 }
