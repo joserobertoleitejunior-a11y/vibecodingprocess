@@ -1,8 +1,8 @@
 {
-  "versionCode": 50,
-  "versionName": "3.9.20",
+  "versionCode": 51,
+  "versionName": "3.9.21",
   "partes": 40,
   "total": 16455935,
-  "prefixo": "bilu-3920-parte",
-  "sha256": "81d9a6b2c7102d4c809dc23e00555e6d3ce1b4f5dca2b64ba4a3cbe10cc94ebb"
+  "prefixo": "bilu-3921-parte",
+  "sha256": "9aa4a48713b15b35ddcd69def0532482ee3b2c3efb07955a765ccb24c02709cb"
 }
