@@ -12,6 +12,12 @@
       "kid": "8097a01ef0934cfd",
       "codigo": "VCPK1.BIG1z-SSZK_dAHV4UGPR9TY9XI3tS-Q5pyDk5zj9aII8d4Ga0mD7G8Kasq1D2DedwEb9ROV3yOcSI3xxqhRfOcQ",
       "desde": "2026-12-11"
+    },
+    {
+      "nome": "Celular do dono (3)",
+      "kid": "f164b37d7ec5f07a",
+      "codigo": "VCPK1.BI3Uy9ngBiSNQHIiXkQHnybb0EugviRb5fY2xA9XTyd_bfV74bRDk_vgEKFs-GDQm89-6v_slNaqlxv0ufZuhA8",
+      "desde": "2026-12-13"
     }
   ]
 }
