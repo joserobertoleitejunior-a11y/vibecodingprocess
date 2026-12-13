@@ -1,8 +1,8 @@
 {
-  "versionCode": 62,
-  "versionName": "3.9.32",
+  "versionCode": 63,
+  "versionName": "3.9.33",
   "partes": 40,
   "total": 16714065,
-  "prefixo": "bilu-3932-parte",
-  "sha256": "cb6f22b03ef5a22bc16bdace81a70873008ecd6c57df92a67a1f3950c2555979"
+  "prefixo": "bilu-3933-parte",
+  "sha256": "6c31932de78321e6e296f2ace2a2c284c2690a49dde19ccf82843f319c090466"
 }
