@@ -26,9 +26,9 @@
 //   STRONG_BASE_URL   obrigatório só no openai-compatible (ex.: https://.../v1)
 //   ANTHROPIC_ENABLED interruptor da Anthropic: sem "=1" ela nunca chama,
 //                     mesmo com chave salva (proteção dos US$5, 2026-12-15)
-//   STRONG_DAILY_LIMIT        chamadas fortes/aparelho/dia, padrão 5 (teto 20)
-//   STRONG_GLOBAL_DAILY_LIMIT chamadas fortes/dia no servidor, padrão 15 (teto 30)
-//   STRONG_GLOBAL_MONTHLY_LIMIT chamadas fortes/mês, padrão 200 (teto 300)
+//   STRONG_DAILY_LIMIT        chamadas fortes/aparelho/dia, padrão 3 (teto 10)
+//   STRONG_GLOBAL_DAILY_LIMIT chamadas fortes/dia no servidor, padrão 5 (teto 15)
+//   STRONG_GLOBAL_MONTHLY_LIMIT chamadas fortes/mês, padrão 100 (teto 150)
 //   STRONG_MAX_TOKENS         saída máxima da forte, padrão 800 (teto 1200)
 //   STRONG_MAX_INPUT_CHARS    entrada máxima da forte, padrão 6000 (teto 8000)
 //   STRONG_MAX_IMAGE_B64_CHARS imagem máxima da forte, padrão 1200000 (teto 1600000)
@@ -567,9 +567,9 @@ function strongConfig(env) {
 }
 export function strongSafeguards(env) {
   return {
-    daily_limit: capped(env.STRONG_DAILY_LIMIT, 5, 20),
-    global_daily_limit: capped(env.STRONG_GLOBAL_DAILY_LIMIT, 15, 30),
-    global_monthly_limit: capped(env.STRONG_GLOBAL_MONTHLY_LIMIT, 200, 300),
+    daily_limit: capped(env.STRONG_DAILY_LIMIT, 3, 10),
+    global_daily_limit: capped(env.STRONG_GLOBAL_DAILY_LIMIT, 5, 15),
+    global_monthly_limit: capped(env.STRONG_GLOBAL_MONTHLY_LIMIT, 100, 150),
     max_tokens: capped(env.STRONG_MAX_TOKENS, 800, 1200),
     max_input_chars: capped(env.STRONG_MAX_INPUT_CHARS, 6000, 8000),
     max_image_b64_chars: capped(env.STRONG_MAX_IMAGE_B64_CHARS, 1200000, 1600000),
@@ -597,7 +597,10 @@ async function callStrong(env, fetchFn, system, user, maxTokens, imageB64) {
   // Entrada cortada ANTES da chamada paga: histórico/instrução gigante
   // foi um dos motivos da queima anterior. Imagem grande nem sai.
   const fitted = fitChatInput(system, user, guards.max_input_chars);
-  const safeImage = imageB64 && imageB64.length <= guards.max_image_b64_chars ? imageB64 : null;
+  // Anthropic NUNCA recebe imagem: tela/flip em jogo foi o provável
+  // ralo de tokens. Bilu agora é atendimento + tarefas, sem usar a tela.
+  const safeImage = cfg.provider === "anthropic" ? null
+    : (imageB64 && imageB64.length <= guards.max_image_b64_chars ? imageB64 : null);
   if (cfg.provider === "anthropic") {
     const content = [];
     if (safeImage) content.push({ type: "image", source: {
@@ -1148,6 +1151,7 @@ export async function handleRequest(request, env, fetchFn = fetch) {
       const guards = strongSafeguards(env);
       const strongLimit = guards.daily_limit;
       const strongAllowed = async () => strong.configured
+        && !(strong.provider === "anthropic" && jsonMode)
         && await db.peek(strongKey) < strongLimit
         && await db.peek(strongGlobalKey) < guards.global_daily_limit
         && await db.peek(strongMonthKey) < guards.global_monthly_limit;
