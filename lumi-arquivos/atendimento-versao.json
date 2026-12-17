@@ -1,8 +1,8 @@
 {
- "versionCode": 7,
- "versionName": "0.7-piloto",
+ "versionCode": 8,
+ "versionName": "0.8-piloto",
  "partes": 5,
- "total": 1451385,
- "prefixo": "atendimento-7-parte",
- "sha256": "a0638f4438d493869a8df94c3ba4ce0cd25b52af66847a586aac034478c6b0b2"
+ "total": 1910221,
+ "prefixo": "atendimento-8-parte",
+ "sha256": "cb3356ff1a0f97ec6257831d02fb6dd0be72635e95a9574aafa9d3ab66cfce54"
 }
