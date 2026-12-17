@@ -1,8 +1,8 @@
 {
-  "versionCode": 6,
-  "versionName": "0.6-piloto",
-  "partes": 5,
-  "total": 1439097,
-  "prefixo": "atendimento-6-parte",
-  "sha256": "15c907a156db80fb3a486f52a298f8ad0b7702365ba657e966b42e8c6806916f"
+ "versionCode": 7,
+ "versionName": "0.7-piloto",
+ "partes": 5,
+ "total": 1451385,
+ "prefixo": "atendimento-7-parte",
+ "sha256": "a0638f4438d493869a8df94c3ba4ce0cd25b52af66847a586aac034478c6b0b2"
 }
