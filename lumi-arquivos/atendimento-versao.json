@@ -1,8 +1,8 @@
 {
- "versionCode": 18,
- "versionName": "0.18-piloto",
+ "versionCode": 19,
+ "versionName": "0.19-piloto",
  "partes": 5,
- "total": 1758669,
- "prefixo": "atendimento-18-parte",
- "sha256": "0c45200cf0ad2d1e11e30da4d253845c4ba43d0665afcb1e69c14a0b1d5b0d55"
+ "total": 1766933,
+ "prefixo": "atendimento-19-parte",
+ "sha256": "d2fdbd1eb2e1eb9fc8602298151bce2e1a931a4229009a51f3cdbe03003c4f38"
 }
