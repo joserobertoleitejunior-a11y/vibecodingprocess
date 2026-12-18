@@ -1,8 +1,8 @@
 {
- "versionCode": 19,
- "versionName": "0.19-piloto",
+ "versionCode": 20,
+ "versionName": "0.20-piloto",
  "partes": 5,
- "total": 1766933,
- "prefixo": "atendimento-19-parte",
- "sha256": "d2fdbd1eb2e1eb9fc8602298151bce2e1a931a4229009a51f3cdbe03003c4f38"
+ "total": 1762765,
+ "prefixo": "atendimento-20-parte",
+ "sha256": "9abd6ee5f05bc0efc4e7c2861f6994f17a0e63c76afbff7a205219a9d72e7da8"
 }
