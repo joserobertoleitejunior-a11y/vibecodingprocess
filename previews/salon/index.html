@@ -348,7 +348,7 @@ renderServices();
  draw();requestAnimationFrame(frame);
 })();
 </script>
-<!-- vcp-conta-inicio: conferir/editar + login Gmail/Facebook (prévia local) + dashboard admin com gráficos e avisos -->
+<!-- vcp-conta-inicio: conferir/editar + login simples nome+WhatsApp (prévia local) + dashboard admin com gráficos e avisos -->
 <style>
 #vcpconta-btn,#vcpconta{--vcp-accent:#a87f2d;--vcp-accent2:#c9a653;--vcp-bg:#f7efdb;--vcp-text:#241a08;--vcp-card:rgba(255,250,235,.92);--vcp-line:rgba(168,127,45,.45);--vcp-input:#fffaf0}
 #vcpconta-btn{position:fixed;right:14px;bottom:88px;z-index:9990;display:flex;align-items:center;gap:8px;padding:13px 16px;border:0;border-radius:999px;background:var(--vcp-accent,#2563eb);color:#fff;font:800 15px system-ui,-apple-system,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.38);cursor:pointer;max-width:calc(100vw - 28px)}
@@ -397,6 +397,16 @@ renderServices();
 .vc-aviso small{opacity:.7}
 #vcpconta-toast{position:fixed;left:50%;bottom:158px;transform:translateX(-50%) translateY(20px);z-index:9999;background:#111827;color:#fff;padding:14px 18px;border-radius:16px;font:700 15.5px system-ui;box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;max-width:calc(100vw - 32px);text-align:center}
 #vcpconta-toast.show{opacity:1;transform:translateX(-50%)}
+.vc-simple{padding:22px 18px;text-align:left}
+.vc-simple .vc-icone{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--vcp-accent,#2563eb);margin:0 auto 12px;box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.vc-simple .vc-icone svg{width:30px;height:30px}
+.vc-simple h3{text-align:center;font-size:23px}
+.vc-simple>p{text-align:center;opacity:.82}
+.vc-simple label{font-size:16px}
+.vc-simple input{min-height:58px;font-size:18px;border-radius:16px}
+.vc-btn.vc-wa{background:#25d366;color:#fff;box-shadow:0 12px 28px rgba(37,211,102,.28)}
+.vc-btn.vc-wa{position:relative;padding-left:58px;padding-right:58px}.vc-btn.vc-wa svg{width:26px;height:26px;flex:none;position:absolute;left:18px;top:50%;transform:translateY(-50%)}
+.vc-ponte{margin-top:12px}
 @media(min-width:640px){.vc-kpis{grid-template-columns:repeat(4,1fr)}}
 </style>
 <script>
@@ -405,7 +415,7 @@ renderServices();
 var CFG={"site": "Salon Cumprimento", "slug": "salon", "kind": "agendamento", "key": "salonAg", "wa": "5515997090907", "extraLabel": "", "demoServices": ["Corte", "Barba", "Corte + barba", "Sobrancelha"]};
 var KIND=CFG.kind, ITEM=KIND==="pedido"?"pedido":"agendamento", ITEMS=KIND==="pedido"?"pedidos":"agendamentos";
 var K_BOOK=CFG.key, K_USER=CFG.slug+"-conta", K_NOTICE=CFG.slug+"-avisos-admin", K_READ=CFG.slug+"-avisos-lidos";
-var suppress=false, demo=false, view="mine", provider="whatsapp";
+var suppress=false, demo=false, view="mine", ponte="";
 var OWNER_PASS="loja123";
 function adminUnlocked(){try{return sessionStorage.getItem(CFG.slug+"-admin-ok")==="1"}catch(e){return false}}
 function lockAdmin(){try{sessionStorage.removeItem(CFG.slug+"-admin-ok")}catch(e){} demo=false}
@@ -422,14 +432,13 @@ function bookings(){var b=load(K_BOOK,[]);return Array.isArray(b)?b:[]}
 function norm(b,i){return{idx:i,id:b.id||b.code||b.codigo||("n"+(i+1)),nome:b.nome||b.name||"",fone:b.zap||b.fone||b.phone||"",email:b.email||"",servico:b.servico||b.items||b.service||"",dia:b.dia||b.data||"",hora:b.hora||"",extra:b.carro||b.mode||b.modo||"",obs:b.obs||b.note||"",status:b.status||"novo",criado:b.criadoEm||b.createdAt||"",atualizado:b.atualizadoEm||""}}
 function notices(){var n=load(K_NOTICE,[]);return Array.isArray(n)?n:[]}
 function unread(){var r=load(K_READ,0);return notices().filter(function(n){return n.ts>r}).length}
-function badge(){var u=unread(),b=$("#vcpconta-badge");if(b){b.style.display=u?"block":"none";b.textContent=u>9?"9+":u}}
+function badge(){var b=$("#vcpconta-badge");if(b)b.style.display="none"}
 function notify(tipo,texto){var n=notices();n.unshift({tipo:tipo,texto:texto,ts:Date.now(),quando:nowISO()});save(K_NOTICE,n.slice(0,80));badge();
  try{if(window.BroadcastChannel)new BroadcastChannel(CFG.slug+"-admin").postMessage(tipo)}catch(e){}}
 function user(){return load(K_USER,null)}
 function mine(){var u=user(),all=bookings().map(norm);if(!u)return[];
- return all.filter(function(b){return (u.fone&&digits(b.fone)&&digits(b.fone)===digits(u.fone))||(u.email&&b.email&&b.email.toLowerCase()===u.email.toLowerCase())||(u.nome&&b.nome&&b.nome.trim().toLowerCase()===u.nome.trim().toLowerCase())})}
-
-/* intercepta criação/edição feita pelo fluxo original do site -> aviso no painel */
+ return all.filter(function(b){return u.fone&&digits(b.fone)&&digits(b.fone)===digits(u.fone)})}
+/* intercepta criação feita pelo fluxo original do site -> aviso no painel */
 try{var origSet=Storage.prototype.setItem;
  Storage.prototype.setItem=function(k,v){var before=null;if(k===K_BOOK&&!suppress){try{before=JSON.parse(localStorage.getItem(k)||"[]")}catch(e){before=[]}}
   origSet.apply(this,arguments);
@@ -439,10 +448,9 @@ try{var origSet=Storage.prototype.setItem;
     notify("novo","Novo "+ITEM+": "+(b.nome||"cliente")+" · "+b.servico+(b.dia?" · "+fmtDate(b.dia):"")+(b.hora?" às "+b.hora:""));
     toast("Pronto! A loja foi avisada no painel.")}
   }catch(e){}}}}catch(e){}
-window.addEventListener("storage",function(e){if(e.key===K_NOTICE||e.key===K_BOOK){badge();if($("#vcpconta").classList.contains("aberto"))render()}});
-try{if(window.BroadcastChannel)new BroadcastChannel(CFG.slug+"-admin").onmessage=function(){badge();if($("#vcpconta").classList.contains("aberto"))render()}}catch(e){}
-
-/* Agro: salvar pedido ao enviar no WhatsApp (fluxo original só guardava na visita) */
+window.addEventListener("storage",function(e){if(e.key===K_NOTICE||e.key===K_BOOK){badge();if($("#vcpconta")&&$("#vcpconta").classList.contains("aberto"))render()}});
+try{if(window.BroadcastChannel)new BroadcastChannel(CFG.slug+"-admin").onmessage=function(){badge();if($("#vcpconta")&&$("#vcpconta").classList.contains("aberto"))render()}}catch(e){}
+/* Agro: salvar pedido ao enviar no WhatsApp */
 if(KIND==="pedido"){document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#sendWhats");if(!a)return;
  try{var st=window.state;if(!st||!st.cart||!Object.keys(st.cart).length)return;
   var items=Object.keys(st.cart).map(function(id){return st.cart[id]+"x "+((window.PRODUCTS&&window.PRODUCTS[id])?window.PRODUCTS[id].name:id)}).join(", ");
@@ -450,44 +458,29 @@ if(KIND==="pedido"){document.addEventListener("click",function(e){var a=e.target
   var fone=(st.user&&st.user.phone)||(user()&&user().fone)||"";
   var b=bookings();b.push({id:"P"+Date.now().toString(36).toUpperCase(),nome:nome,fone:fone,items:items,mode:st.delivery==="entrega"?"Entrega":"Retirada",obs:($("#bagNote")&&$("#bagNote").value)||"",status:"novo",criadoEm:nowISO()});
   save(K_BOOK,b)}catch(err){}},true)}
-
-var G='<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>';
-var F='<svg viewBox="0 0 24 24" fill="#fff"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8z"/></svg>';
+var WA='<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
 var CAL='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 16l2 2 4-4"/></svg>';
-
 var root=document.createElement("div");
 root.innerHTML='<button id="vcpconta-btn" type="button">'+CAL+'<span>Conferir meu '+ITEM+'</span><span id="vcpconta-badge"></span></button>'
  +'<div id="vcpconta" role="dialog" aria-modal="true"><div class="vc-wrap vc" id="vc-body"></div></div><div id="vcpconta-toast"></div>';
 document.body.appendChild(root);
 var panel=$("#vcpconta"),body=$("#vc-body");
-function open(v){view=v||"mine";panel.classList.add("aberto");document.body.style.overflow="hidden";render();panel.scrollTop=0}
+function open(v){ponte="";view=v||"mine";panel.classList.add("aberto");document.body.style.overflow="hidden";render();panel.scrollTop=0}
 function close(){panel.classList.remove("aberto");document.body.style.overflow="";if(location.hash==="#meu-"+ITEM||location.hash==="#admin")history.replaceState(null,""," ")}
 $("#vcpconta-btn").addEventListener("click",function(){open("mine")});
 if(location.hash==="#meu-"+ITEM)open("mine"); if(location.hash==="#admin")open(adminUnlocked()?"admin":"admin-login");
 badge();
-
 function head(titulo,sub){return '<div class="vc-top"><h2>'+esc(titulo)+'</h2><button class="vc-x" data-act="close" aria-label="Fechar">✕</button></div><p class="vc-sub">'+esc(sub)+'</p>'}
 function loginHTML(){
- return head("Conferir meu "+ITEM,"Entre para ver, editar ou cancelar. Tudo que você mudar avisa a loja no painel dela.")
- +'<div class="vc-card"><h3>Entrar</h3>'
- +'<button class="vc-btn vc-social" data-act="provider" data-p="gmail">'+G+'Continuar com Gmail</button>'
- +'<button class="vc-btn vc-social fb" data-act="provider" data-p="facebook">'+F+'Continuar com Facebook</button>'
- +'<button class="vc-btn ghost" data-act="provider" data-p="whatsapp">Entrar com nome e WhatsApp</button>'
- +'<div id="vc-form"></div>'
- +'<p class="vc-note">Nesta prévia sua conta fica salva neste aparelho. Na entrega do site ligamos o login oficial do Google/Facebook e a sincronização com a loja, para valer em qualquer celular.</p></div>'
- +'<div class="vc-card"><h3>Já tenho um '+ITEM+'</h3><p>Busque pelo código ou pelo WhatsApp usado.</p>'
- +'<label>Código ou WhatsApp</label><input id="vc-search" placeholder="Ex.: código ou (15) 9....-....">'
- +'<button class="vc-btn" data-act="search">Buscar meu '+ITEM+'</button><div id="vc-found"></div></div>'
+ return head("Conferir meu "+ITEM,"Só seu nome e seu WhatsApp. Sem senha, sem cadastro difícil.")
+ +'<div class="vc-card vc-simple"><div class="vc-icone">'+CAL+'</div><h3>Ver meu '+ITEM+'</h3>'
+ +'<p>Use o mesmo WhatsApp que você colocou no site.</p>'
+ +'<label>Seu nome</label><input id="vc-nome" autocomplete="name" placeholder="Seu nome">'
+ +'<label>Seu WhatsApp</label><input id="vc-fone" inputmode="tel" autocomplete="tel" placeholder="(15) 9....-....">'
+ +'<button class="vc-btn" data-act="login">Ver meu '+ITEM+'</button>'
+ +'<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Quero falar sobre meu "+ITEM+".")+'">'+WA+'Falar com a loja no WhatsApp</a>'
+ +'<p class="vc-note">Nesta prévia, seus dados ficam neste aparelho. Na entrega, a loja recebe tudo sincronizado no painel.</p></div>'
  +'<button class="vc-btn ghost" data-act="admin">🔒 Área da loja · só o dono</button>';
-}
-function formHTML(){
- var t=provider==="gmail"?"Gmail":provider==="facebook"?"Facebook":"nome e WhatsApp";
- var h='<label>Seu nome</label><input id="vc-nome" autocomplete="name" placeholder="Seu nome">';
- if(provider==="gmail")h+='<label>Seu Gmail</label><input id="vc-email" type="email" autocomplete="email" placeholder="voce@gmail.com">';
- if(provider==="facebook")h+='<label>E-mail ou celular do Facebook</label><input id="vc-email" autocomplete="email" placeholder="e-mail ou celular">';
- h+='<label>Seu WhatsApp</label><input id="vc-fone" inputmode="tel" autocomplete="tel" placeholder="(15) 9....-....">';
- h+='<button class="vc-btn" data-act="login">Entrar com '+t+'</button>';
- return h;
 }
 function cardHTML(b,admin){
  var h='<div class="vc-card"><span class="vc-tag '+esc(b.status)+'">'+esc(b.status)+'</span>'
@@ -501,18 +494,24 @@ function cardHTML(b,admin){
   else h+='<div class="vc-row"><button class="vc-btn small" data-act="edit" data-i="'+b.idx+'">Editar</button>'
    +'<button class="vc-btn small danger" data-act="cancel" data-i="'+b.idx+'">Cancelar</button></div>';
  }
+ if(admin&&digits(b.fone)){
+  var tel=digits(b.fone);if(tel.length<=11)tel="55"+tel;
+  h+='<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+tel+'?text='+encodeURIComponent("Olá, "+(b.nome||"")+"! Aqui é da "+CFG.site+". Sobre seu "+ITEM+": "+(b.servico||"")+(b.dia?" · "+fmtDate(b.dia):"")+(b.hora?" às "+b.hora:"")+".")+'">'+WA+'Chamar cliente no WhatsApp</a>';
+ }else if(!admin){
+  h+='<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Sou "+(b.nome||"cliente")+". Quero falar sobre meu "+ITEM+": "+(b.servico||"")+(b.dia?" · "+fmtDate(b.dia):"")+(b.hora?" às "+b.hora:"")+". Código "+b.id)+'">'+WA+'Falar com a loja no WhatsApp</a>';
+ }
  return h+'</div>';
 }
 function mineHTML(){
  var u=user();if(!u)return loginHTML();
  var list=mine().slice().reverse();
- var h=head("Olá, "+(u.nome||"").split(" ")[0]+"!","Conta "+({gmail:"Gmail",facebook:"Facebook",whatsapp:"WhatsApp"}[u.provider]||"")+(u.email?" · "+u.email:"")+(u.fone?" · "+u.fone:""));
+ var h=head("Olá, "+(u.nome||"").split(" ")[0]+"!","WhatsApp "+(u.fone||"")+" · toque em Editar se precisar mudar.");
  h+='<h3 style="font-size:21px;margin:4px 0 12px">Meus '+ITEMS+'</h3>';
  h+=list.length?list.map(function(b){return cardHTML(b,false)}).join("")
-   :'<div class="vc-card"><p>Nenhum '+ITEM+' nesta conta ainda. Faça um pelo site que ele aparece aqui, com opção de editar.</p></div>';
- h+='<div class="vc-card"><h3>Buscar outro '+ITEM+'</h3><label>Código ou WhatsApp</label><input id="vc-search" placeholder="Código ou WhatsApp"><button class="vc-btn ghost" data-act="search">Buscar</button><div id="vc-found"></div></div>';
+   :'<div class="vc-card vc-simple"><div class="vc-icone">'+CAL+'</div><h3>Nenhum '+ITEM+' aqui ainda</h3><p>Confira se o WhatsApp é o mesmo usado no site. Se já fez e não aparece, chama a loja que ela confere com você.</p>'
+   +'<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Sou "+(u.nome||"")+". Não achei meu "+ITEM+" no site, pode conferir?")+'">'+WA+'Falar com a loja no WhatsApp</a></div>';
  h+='<button class="vc-btn ghost" data-act="admin">🔒 Área da loja · só o dono</button>'
-   +'<button class="vc-btn ghost" data-act="logout">Sair da conta</button>';
+   +'<button class="vc-btn ghost" data-act="logout">Trocar nome / WhatsApp</button>';
  return h;
 }
 function editHTML(i){
@@ -590,8 +589,8 @@ function adminHTML(){
 }
 function render(){
  body.innerHTML=view==="admin-login"?adminLoginHTML():view==="admin"?adminHTML():view.indexOf("edit:")===0?editHTML(+view.slice(5)):mineHTML();
+ if(ponte&&view==="mine")body.insertAdjacentHTML("afterbegin",ponte);
  if(view==="admin"&&adminUnlocked()&&!demo){save(K_READ,Date.now());badge()}
- var f=$("#vc-form");if(f&&provider)f.innerHTML=formHTML();
 }
 function update(i,fn,aviso){
  var b=bookings();if(!b[i])return;fn(b[i]);
@@ -606,25 +605,14 @@ body.addEventListener("click",function(e){
  var el=e.target.closest&&e.target.closest("[data-act]");if(!el)return;
  var act=el.getAttribute("data-act"),i=+el.getAttribute("data-i");
  if(act==="close")close();
- else if(act==="provider"){provider=el.getAttribute("data-p");var f=$("#vc-form");if(f){f.innerHTML=formHTML();var n=$("#vc-nome");if(n)n.focus()}}
  else if(act==="login"){
-  var nome=($("#vc-nome")||{}).value||"",email=(($("#vc-email")||{}).value||"").trim(),fone=(($("#vc-fone")||{}).value||"").trim();
-  if(nome.trim().length<2){toast("Coloca seu nome");return}
-  if(provider==="gmail"&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("Coloca seu Gmail certinho");return}
-  if(provider==="facebook"&&email.length<5){toast("Coloca o e-mail ou celular do Facebook");return}
+  var nome=(($("#vc-nome")||{}).value||"").trim(),fone=(($("#vc-fone")||{}).value||"").trim();
+  if(nome.length<2){toast("Coloca seu nome");return}
   if(digits(fone).length<10){toast("Coloca seu WhatsApp com DDD");return}
-  save(K_USER,{provider:provider,nome:nome.trim(),email:email,fone:fone});
-  /* liga os itens deste WhatsApp à conta */
-  var b=bookings(),mudou=false;b.forEach(function(x){if(digits(x.zap||x.fone||x.phone)===digits(fone)&&!x.email){x.email=email;mudou=true}});
-  if(mudou){suppress=true;save(K_BOOK,b);suppress=false}
-  toast("Entrou! Seus "+ITEMS+" estão aqui.");render();
+  save(K_USER,{provider:"whatsapp",nome:nome,fone:fone});
+  toast("Pronto! Seu "+ITEM+" está aqui.");render();
  }
  else if(act==="logout"){try{localStorage.removeItem(K_USER)}catch(err){}render()}
- else if(act==="search"){
-  var q=(($("#vc-search")||{}).value||"").trim(),found=$("#vc-found");if(!q||!found)return;
-  var res=bookings().map(norm).filter(function(b){return String(b.id).toLowerCase()===q.toLowerCase()||(digits(q).length>=8&&digits(b.fone)===digits(q))});
-  found.innerHTML=res.length?res.map(function(b){return cardHTML(b,false)}).join(""):'<p class="vc-note">Não achei neste aparelho. Confira o código/WhatsApp ou fale com a loja.</p>';
- }
  else if(act==="admin"){view=adminUnlocked()?"admin":"admin-login";render();panel.scrollTop=0;var op=$("#vc-owner-pass");if(op)op.focus()}
  else if(act==="admin-login"){
    var pass=(($("#vc-owner-pass")||{}).value||"").trim();
@@ -644,22 +632,43 @@ body.addEventListener("click",function(e){
    var di=$("#vc-e-dia");if(di)b.dia=di.value.trim();
    var ho=$("#vc-e-hora");if(ho)b.hora=ho.value.trim();
    b.nome=$("#vc-e-nome").value.trim();var f=$("#vc-e-fone").value.trim();b.zap=f;b.fone=f;
-   var u=user();if(u&&u.email)b.email=u.email;
    b.status="editado";
   },"editou o "+ITEM);
-  view="mine";render();
-  toast("Edição salva e loja avisada no painel ✓");
   var b2=norm(bookings()[i],i);
   var msg="Olá! Sou "+b2.nome+". Editei meu "+ITEM+" no site: "+b2.servico+(b2.dia?" · "+fmtDate(b2.dia):"")+(b2.hora?" às "+b2.hora:"")+". Código "+b2.id;
-  body.insertAdjacentHTML("afterbegin",'<a class="vc-btn" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent(msg)+'">Avisar a loja também no WhatsApp</a>');
+  ponte='<a class="vc-btn vc-wa" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent(msg)+'">'+WA+'Avisar a loja no WhatsApp</a>';
+  view="mine";render();toast("Edição salva e loja avisada no painel ✓");
  }
  else if(act==="cancel"){
   if(!confirm("Cancelar este "+ITEM+"? A loja é avisada no painel."))return;
-  update(i,function(b){b.status="cancelado"},"cancelou o "+ITEM);render();toast("Cancelado e loja avisada ✓");
+  update(i,function(b){b.status="cancelado"},"cancelou o "+ITEM);var bc=norm(bookings()[i],i);ponte='<a class="vc-btn vc-wa" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Sou "+bc.nome+". Cancelei meu "+ITEM+" no site: "+bc.servico+". Código "+bc.id)+'">'+WA+'Avisar a loja no WhatsApp</a>';render();toast("Cancelado e loja avisada ✓");
  }
  else if(act==="confirm"){update(i,function(b){b.status="confirmado"},"confirmou o "+ITEM);render();toast("Confirmado ✓")}
 });
 })();
 </script>
 <!-- vcp-conta-fim -->
+
+<!-- vcp-conferir-simples-v2: faixa própria + nome/WhatsApp + ponte WhatsApp -->
+<style id="vcp-conferir-simples-v2-css">
+#vcpconta-btn{left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);width:auto;max-width:560px;margin:0 auto;justify-content:center;min-height:56px;z-index:35;font-size:16px}
+#vcpconta-toast{bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}
+.app{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 94px)!important}.sig{bottom:calc(env(safe-area-inset-bottom,0px) + 76px)!important}
+#home .hero .photo-wrap{width:min(54vw,27dvh,235px)!important;margin-top:6px!important}
+#home h1{font-size:clamp(34px,9.5vw,46px)!important;margin:8px 0 2px!important}
+#home .addr{margin:6px 0!important}
+#home .rounds{margin:4px 0 8px!important}
+#home .round i{width:48px!important;height:48px!important}
+#home .cta{padding:14px!important}
+#home .mini{margin-top:8px!important}
+#home .mini button{padding:10px 4px!important}
+.sig{bottom:calc(env(safe-area-inset-bottom,0px) + 70px)!important}
+@media(max-height:700px){#vcpconta-btn{min-height:50px}
+#home .hero .photo-wrap{width:min(42vw,21dvh,150px)!important}
+#home h1{font-size:32px!important}
+#home .round i{width:42px!important;height:42px!important}
+#home .cta{padding:12px!important}
+#home .mini button{padding:8px 4px!important}}
+</style>
+<script id="vcp-conferir-simples-v2-js">(function(){var b=document.getElementById("vcpconta-btn");if(b)b.setAttribute("aria-label",b.textContent.trim());})();</script>
 </body></html>
