@@ -297,4 +297,55 @@ renderServices();
 })();
 </script>
 <!-- vcp-nfc-fim -->
-<style id="hero-sem-rosto">body:after{content:none!important;display:none!important}.hero .photo-wrap:before,.hero .photo-wrap::after{content:none!important;background:none!important;box-shadow:none!important}.hero .photo{border:none!important;border-radius:0!important;box-shadow:none!important;object-position:50% 50%!important;opacity:1!important;filter:none!important}.hero h1{margin-top:18px!important}</style><style id="hero-inteira">.hero .photo-wrap{width:min(72vw,34dvh,300px)!important;flex:none!important}.hero .photo{width:100%!important;height:auto!important;aspect-ratio:1/1!important;object-fit:contain!important;background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important}</style></body></html>
+<style id="hero-sem-rosto">body:after{content:none!important;display:none!important}.hero .photo-wrap:before,.hero .photo-wrap::after{content:none!important;background:none!important;box-shadow:none!important}.hero .photo{border:none!important;border-radius:0!important;box-shadow:none!important;object-position:50% 50%!important;opacity:1!important;filter:none!important}.hero h1{margin-top:18px!important}</style><style id="hero-inteira">.hero .photo-wrap{width:min(72vw,34dvh,300px)!important;flex:none!important}.hero .photo{width:100%!important;height:auto!important;aspect-ratio:1/1!important;object-fit:contain!important;background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important}</style>
+<style id="strip-funcional">
+.strip{overflow:hidden;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+.strip:active{cursor:grabbing}
+.strip .track{animation:none!important;will-change:transform}
+.strip .chip{flex:0 0 auto;cursor:pointer}
+</style>
+<script id="strip-funcional-js">
+(function(){
+ var strip=document.querySelector('.strip'),track=document.getElementById('track');
+ if(!strip||!track)return;
+ var offset=0,last=performance.now(),down=false,startX=0,startOffset=0,moved=0,suppress=false,resumeAt=0;
+ function setWidth(){
+  var chips=track.children; if(chips.length<2)return track.scrollWidth/2;
+  var half=Math.floor(chips.length/2);
+  return chips[half].offsetLeft-chips[0].offsetLeft;
+ }
+ function norm(){
+  var w=setWidth(); if(!w)return;
+  offset=((offset%w)+w)%w;
+ }
+ function draw(){norm();track.style.transform='translate3d('+(-offset)+'px,0,0)'}
+ function frame(now){
+  var dt=Math.min(50,now-last);last=now;
+  if(!down&&now>=resumeAt){offset+=dt*0.032;draw()}
+  requestAnimationFrame(frame);
+ }
+ strip.addEventListener('pointerdown',function(e){
+  down=true;moved=0;startX=e.clientX;startOffset=offset;
+  try{strip.setPointerCapture(e.pointerId)}catch(_){}
+ });
+ strip.addEventListener('pointermove',function(e){
+  if(!down)return;
+  var dx=e.clientX-startX;moved=Math.max(moved,Math.abs(dx));
+  if(moved>4){offset=startOffset-dx;draw()}
+ });
+ function end(){
+  if(!down)return;down=false;resumeAt=performance.now()+900;
+  if(moved>8){suppress=true;setTimeout(function(){suppress=false},80)}
+ }
+ strip.addEventListener('pointerup',end);
+ strip.addEventListener('pointercancel',end);
+ strip.addEventListener('click',function(e){
+  if(suppress){e.preventDefault();e.stopPropagation()}
+ },true);
+ // Agendar da faixa abre o passo a passo (não vira serviço inválido)
+ var oldChip=window.chip;
+ window.chip=function(c){if(c==='Agendar'){go('servico');return}return oldChip(c)};
+ draw();requestAnimationFrame(frame);
+})();
+</script>
+</body></html>
