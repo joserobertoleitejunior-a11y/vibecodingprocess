@@ -811,4 +811,65 @@ document.getElementById('confirm').onclick=()=>{
 })();
 </script>
 <!-- vcp-nfc-fim -->
+
+<!-- fix-passo-galeria-20261221 -->
+<style>
+.screen{overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#agendar .step{padding-bottom:28px}
+.chip.on,.pref.on{border-color:#57b6ff!important;background:#0b5cff!important;color:#fff!important}
+.galtrack{touch-action:pan-x pan-y;cursor:grab}
+.galthumb{cursor:pointer}
+@media(max-height:760px){.screen{padding-top:142px!important}.galslide img{height:34dvh!important}}
+</style>
+<script>
+(function(){
+ function um(sel,attr,campo){
+  document.querySelectorAll(sel).forEach(function(c){
+   c.onclick=function(){
+    document.getElementById(campo).value=c.dataset[attr];
+    document.querySelectorAll(sel).forEach(function(x){x.classList.toggle('on',x===c)});
+   };
+  });
+ }
+ um('[data-carro]','carro','carro');
+ um('[data-cor]','cor','cor');
+ // caprichar: pode selecionar mais de um
+ document.querySelectorAll('[data-pref]').forEach(function(c){
+  c.onclick=function(){
+   if(c.dataset.pref==='Sem preferência'){
+    document.querySelectorAll('[data-pref]').forEach(function(x){x.classList.toggle('on',x===c)});
+   }else{
+    c.classList.toggle('on');
+    var sem=document.querySelector('[data-pref="Sem preferência"]'); if(sem)sem.classList.remove('on');
+   }
+   document.getElementById('pref').value=[].map.call(document.querySelectorAll('[data-pref].on'),function(x){return x.dataset.pref}).join(', ');
+  };
+ });
+ var next=document.getElementById('carro-next');
+ if(next)next.onclick=function(){
+  if(!document.getElementById('carro').value){alert('Toca no tipo do seu carro pra continuar.');return}
+  if(window.goStep)goStep(3);
+ };
+ // período manhã/tarde filtra horários
+ document.querySelectorAll('[data-periodo]').forEach(function(c){
+  c.onclick=function(){
+   document.querySelectorAll('[data-periodo]').forEach(function(x){x.classList.toggle('on',x===c)});
+   document.getElementById('periodo').value=c.dataset.periodo;
+   var manha=c.dataset.periodo==='Manhã';
+   document.querySelectorAll('#times .time').forEach(function(t){
+    var h=parseInt(t.textContent,10);
+    t.style.display=(manha?h<12:h>=12)?'':'none';
+   });
+  };
+ });
+ // galeria: arrastar com dedo/mouse + setas/miniaturas já ligadas, reforço
+ var track=document.getElementById('galtrack');
+ if(track){
+  var down=false,startX=0,startL=0;
+  track.addEventListener('pointerdown',function(e){down=true;startX=e.clientX;startL=track.scrollLeft});
+  track.addEventListener('pointermove',function(e){if(down&&e.pointerType==='mouse')track.scrollLeft=startL-(e.clientX-startX)});
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){track.addEventListener(ev,function(){down=false})});
+ }
+})();
+</script>
 </body></html>
