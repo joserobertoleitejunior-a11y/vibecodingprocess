@@ -527,7 +527,7 @@ renderDash();
 document.getElementById('confirm').onclick=()=>{
  const nome=document.getElementById('nome').value.trim(),zap=document.getElementById('zap').value.trim(),carro=document.getElementById('carro').value.trim();
  if(!nome||!zap||!carro||!dia.value||!hora){alert('Faltou alguma escolha. Volta um passo e toca nas opções.');return}
- const code='SNOW-'+Math.floor(1000+Math.random()*9000);
+ const code='SNOW-'+Math.floor(100000+Math.random()*900000);
  const d=new Date(dia.value+'T12:00').toLocaleDateString('pt-BR');
  document.getElementById('code').textContent=code;
  const cor=document.getElementById('cor').value,pref=document.getElementById('pref').value;document.getElementById('resumo').textContent=nome+' · '+sel.value+' · '+carro+(cor?' '+cor:'')+(pref?' · caprichar: '+pref:'')+' · '+d+' às '+hora;
@@ -939,7 +939,10 @@ document.getElementById('confirm').onclick=()=>{
 var CFG={"site": "SNOW Estética Automotiva", "slug": "snow", "kind": "agendamento", "key": "snow-agendamentos", "wa": "5515997028373", "extraLabel": "Carro", "demoServices": ["Lavagem detalhada", "Polimento técnico", "Revitalização de faróis"]};
 var KIND=CFG.kind, ITEM=KIND==="pedido"?"pedido":"agendamento", ITEMS=KIND==="pedido"?"pedidos":"agendamentos";
 var K_BOOK=CFG.key, K_USER=CFG.slug+"-conta", K_NOTICE=CFG.slug+"-avisos-admin", K_READ=CFG.slug+"-avisos-lidos";
-var suppress=false, demo=false, view="mine", ponte="";
+var suppress=false, demo=false, view="mine", ponte="", unlocked={};
+function genCode(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",o="";try{var a=new Uint32Array(6);crypto.getRandomValues(a);for(var i=0;i<6;i++)o+=c[a[i]%c.length]}catch(e){for(var j=0;j<6;j++)o+=c[Math.floor(Math.random()*c.length)]}return o}
+function codeOf(b){return String((b&&(b.id||b.code||b.codigo))||"").trim().toUpperCase()}
+function ensureCodes(){var b=bookings(),ch=false;b.forEach(function(x){if(!codeOf(x)||/^N\d+$/.test(codeOf(x))){x.codigo=genCode();ch=true}});if(ch){suppress=true;save(K_BOOK,b);suppress=false}return b}
 var OWNER_PASS="loja123";
 function adminUnlocked(){try{return sessionStorage.getItem(CFG.slug+"-admin-ok")==="1"}catch(e){return false}}
 function lockAdmin(){try{sessionStorage.removeItem(CFG.slug+"-admin-ok")}catch(e){} demo=false}
@@ -968,7 +971,7 @@ try{var origSet=Storage.prototype.setItem;
   origSet.apply(this,arguments);
   if(k===K_BOOK&&!suppress&&before){try{var after=JSON.parse(v||"[]");
    if(after.length>before.length){var b=norm(after[after.length-1],after.length-1);
-    if(!after[after.length-1].criadoEm){after[after.length-1].criadoEm=nowISO();suppress=true;origSet.call(localStorage,k,JSON.stringify(after));suppress=false}
+    if(!codeOf(after[after.length-1]))after[after.length-1].codigo=genCode();if(!after[after.length-1].criadoEm){after[after.length-1].criadoEm=nowISO();suppress=true;origSet.call(localStorage,k,JSON.stringify(after));suppress=false}
     notify("novo","Novo "+ITEM+": "+(b.nome||"cliente")+" · "+b.servico+(b.dia?" · "+fmtDate(b.dia):"")+(b.hora?" às "+b.hora:""));
     toast("Pronto! A loja foi avisada no painel.")}
   }catch(e){}}}}catch(e){}
@@ -996,21 +999,20 @@ if(location.hash==="#meu-"+ITEM)open("mine"); if(location.hash==="#admin")open(a
 badge();
 function head(titulo,sub){return '<div class="vc-top"><h2>'+esc(titulo)+'</h2><button class="vc-x" data-act="close" aria-label="Fechar">✕</button></div><p class="vc-sub">'+esc(sub)+'</p>'}
 function loginHTML(){
- return head("Conferir meu "+ITEM,"Só seu nome e seu WhatsApp. Sem senha, sem cadastro difícil.")
+ return head("Conferir meu "+ITEM,"Só seu WhatsApp para reconhecer você.")
  +'<div class="vc-card vc-simple"><div class="vc-icone">'+CAL+'</div><h3>Ver meu '+ITEM+'</h3>'
  +'<p>Use o mesmo WhatsApp que você colocou no site.</p>'
- +'<label>Seu nome</label><input id="vc-nome" autocomplete="name" placeholder="Seu nome">'
  +'<label>Seu WhatsApp</label><input id="vc-fone" inputmode="tel" autocomplete="tel" placeholder="(15) 9....-....">'
  +'<button class="vc-btn" data-act="login">Ver meu '+ITEM+'</button>'
  +'<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Quero falar sobre meu "+ITEM+".")+'">'+WA+'Falar com a loja no WhatsApp</a>'
- +'<p class="vc-note">Nesta prévia, seus dados ficam neste aparelho. Na entrega, a loja recebe tudo sincronizado no painel.</p></div>'
+ +'<p class="vc-note">🔒 Para editar ou cancelar, o site pede também o código do '+ITEM+' que você recebeu ao confirmar. Só o número não cancela nada. Nesta prévia, os dados ficam neste aparelho; na entrega, sincroniza com a loja.</p></div>'
  +'<button class="vc-btn ghost" data-act="admin">🔒 Área da loja · só o dono</button>';
 }
 function cardHTML(b,admin){
  var h='<div class="vc-card"><span class="vc-tag '+esc(b.status)+'">'+esc(b.status)+'</span>'
   +'<h3 style="margin-top:10px">'+esc(b.servico||ITEM)+'</h3>'
   +'<p>'+(b.dia?"📅 "+esc(fmtDate(b.dia))+" ":"")+(b.hora?"· 🕐 "+esc(b.hora):"")+(b.extra?"<br>"+esc(b.extra):"")+(b.obs?"<br>"+esc(b.obs):"")+'</p>'
-  +'<p>'+esc(b.nome)+(b.fone?" · "+esc(b.fone):"")+'<br><small>Código '+esc(b.id)+(b.criado?" · feito em "+esc(fmtWhen(b.criado)):"")+(b.atualizado?" · editado em "+esc(fmtWhen(b.atualizado)):"")+'</small></p>';
+  +'<p>'+esc(b.nome)+(b.fone?" · "+esc(b.fone):"")+'<br><small>'+(admin?"Código "+esc(b.id)+" · ":"")+(b.criado?" · feito em "+esc(fmtWhen(b.criado)):"")+(b.atualizado?" · editado em "+esc(fmtWhen(b.atualizado)):"")+'</small></p>';
  if(b.status!=="cancelado"){
   if(admin)h+='<div class="vc-row"><button class="vc-btn small" data-act="confirm" data-i="'+b.idx+'">Confirmar</button>'
    +'<button class="vc-btn small ghost" data-act="edit" data-i="'+b.idx+'">Editar</button>'
@@ -1022,21 +1024,31 @@ function cardHTML(b,admin){
   var tel=digits(b.fone);if(tel.length<=11)tel="55"+tel;
   h+='<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+tel+'?text='+encodeURIComponent("Olá, "+(b.nome||"")+"! Aqui é da "+CFG.site+". Sobre seu "+ITEM+": "+(b.servico||"")+(b.dia?" · "+fmtDate(b.dia):"")+(b.hora?" às "+b.hora:"")+".")+'">'+WA+'Chamar cliente no WhatsApp</a>';
  }else if(!admin){
-  h+='<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Sou "+(b.nome||"cliente")+". Quero falar sobre meu "+ITEM+": "+(b.servico||"")+(b.dia?" · "+fmtDate(b.dia):"")+(b.hora?" às "+b.hora:"")+". Código "+b.id)+'">'+WA+'Falar com a loja no WhatsApp</a>';
+  h+='<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Sou "+(b.nome||"cliente")+". Quero falar sobre meu "+ITEM+": "+(b.servico||"")+(b.dia?" · "+fmtDate(b.dia):"")+(b.hora?" às "+b.hora:"")+".")+'">'+WA+'Falar com a loja no WhatsApp</a>';
  }
  return h+'</div>';
 }
 function mineHTML(){
  var u=user();if(!u)return loginHTML();
  var list=mine().slice().reverse();
- var h=head("Olá, "+(u.nome||"").split(" ")[0]+"!","WhatsApp "+(u.fone||"")+" · toque em Editar se precisar mudar.");
+ var nome0=(list[0]&&list[0].nome)||u.nome||"";var h=head(nome0?"Olá, "+nome0.split(" ")[0]+"!":"Olá!","WhatsApp "+(u.fone||"")+" · para editar/cancelar, confirme o código do "+ITEM+".");
  h+='<h3 style="font-size:21px;margin:4px 0 12px">Meus '+ITEMS+'</h3>';
  h+=list.length?list.map(function(b){return cardHTML(b,false)}).join("")
    :'<div class="vc-card vc-simple"><div class="vc-icone">'+CAL+'</div><h3>Nenhum '+ITEM+' aqui ainda</h3><p>Confira se o WhatsApp é o mesmo usado no site. Se já fez e não aparece, chama a loja que ela confere com você.</p>'
    +'<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Sou "+(u.nome||"")+". Não achei meu "+ITEM+" no site, pode conferir?")+'">'+WA+'Falar com a loja no WhatsApp</a></div>';
  h+='<button class="vc-btn ghost" data-act="admin">🔒 Área da loja · só o dono</button>'
-   +'<button class="vc-btn ghost" data-act="logout">Trocar nome / WhatsApp</button>';
+   +'<button class="vc-btn ghost" data-act="logout">Trocar WhatsApp</button>';
  return h;
+}
+function unlockHTML(i,acao){
+ return head("Confirmar que é você","Para "+acao+" este "+ITEM+", confirme seu WhatsApp e o código recebido ao confirmar.")
+ +'<div class="vc-card vc-simple"><div class="vc-icone">'+CAL+'</div><h3>🔒 Código do '+ITEM+'</h3>'
+ +'<p>Sem o código, ninguém edita nem cancela pelo seu número.</p>'
+ +'<label>Seu WhatsApp</label><input id="vc-u-fone" inputmode="tel" autocomplete="tel" placeholder="(15) 9....-....">'
+ +'<label>Código do '+ITEM+'</label><input id="vc-u-code" autocomplete="one-time-code" autocapitalize="characters" placeholder="Ex.: SNOW-123456" style="text-transform:uppercase">'
+ +'<button class="vc-btn" data-act="unlock" data-i="'+i+'" data-acao="'+acao+'">Confirmar e '+acao+'</button>'
+ +'<button class="vc-btn ghost" data-act="back">Voltar</button>'
+ +'<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Perdi o código do meu "+ITEM+", pode me ajudar?")+'">'+WA+'Perdi o código · falar com a loja</a></div>';
 }
 function editHTML(i){
  var b=norm(bookings()[i],i);
@@ -1112,7 +1124,7 @@ function adminHTML(){
  return h;
 }
 function render(){
- body.innerHTML=view==="admin-login"?adminLoginHTML():view==="admin"?adminHTML():view.indexOf("edit:")===0?editHTML(+view.slice(5)):mineHTML();
+ ensureCodes();body.innerHTML=view==="admin-login"?adminLoginHTML():view==="admin"?adminHTML():view.indexOf("unlock:")===0?unlockHTML(+view.split(":")[1],view.split(":")[2]):view.indexOf("edit:")===0?editHTML(+view.slice(5)):mineHTML();
  if(ponte&&view==="mine")body.insertAdjacentHTML("afterbegin",ponte);
  if(view==="admin"&&adminUnlocked()&&!demo){save(K_READ,Date.now());badge()}
 }
@@ -1130,10 +1142,10 @@ body.addEventListener("click",function(e){
  var act=el.getAttribute("data-act"),i=+el.getAttribute("data-i");
  if(act==="close")close();
  else if(act==="login"){
-  var nome=(($("#vc-nome")||{}).value||"").trim(),fone=(($("#vc-fone")||{}).value||"").trim();
-  if(nome.length<2){toast("Coloca seu nome");return}
+  var fone=(($("#vc-fone")||{}).value||"").trim();
   if(digits(fone).length<10){toast("Coloca seu WhatsApp com DDD");return}
-  save(K_USER,{provider:"whatsapp",nome:nome,fone:fone});
+  var achou=bookings().map(norm).filter(function(b){return digits(b.fone)===digits(fone)})[0];
+  save(K_USER,{provider:"whatsapp",nome:achou?achou.nome:"",fone:fone});
   toast("Pronto! Seu "+ITEM+" está aqui.");render();
  }
  else if(act==="logout"){try{localStorage.removeItem(K_USER)}catch(err){}render()}
@@ -1147,8 +1159,21 @@ body.addEventListener("click",function(e){
  else if(act==="admin-lock"){lockAdmin();view="mine";render();toast("Área da loja travada 🔒")}
  else if(act==="back"){view="mine";demo=false;render()}
  else if(act==="demo"){demo=!demo;render()}
- else if(act==="edit"){view="edit:"+i;render();panel.scrollTop=0}
- else if(act==="save-edit"){
+ else if(act==="unlock"){
+  var b=norm(ensureCodes()[i],i),fone2=(($("#vc-u-fone")||{}).value||"").trim(),cod=(($("#vc-u-code")||{}).value||"").trim().toUpperCase();
+  var lk=CFG.slug+"-tentativas-"+i,tent={n:0,ate:0};try{tent=JSON.parse(sessionStorage.getItem(lk)||"null")||tent}catch(e){}
+  if(Date.now()<tent.ate){toast("Muitas tentativas. Espera 10 minutos ou fala com a loja 🔒");return}
+  if(digits(fone2)!==digits(b.fone)||cod!==String(b.id).toUpperCase()){
+   tent.n++;if(tent.n>=5){tent.ate=Date.now()+10*60*1000;tent.n=0}
+   try{sessionStorage.setItem(lk,JSON.stringify(tent))}catch(e){}
+   toast("WhatsApp ou código não confere 🔒");return}
+  try{sessionStorage.removeItem(lk)}catch(e){}
+  unlocked[i]=true;
+  if(el.getAttribute("data-acao")==="editar"){view="edit:"+i;render();panel.scrollTop=0}
+  else{view="mine";render();var btn=body.querySelector('[data-act="cancel"][data-i="'+i+'"]');if(btn)btn.click()}
+ }
+ else if(act==="edit"){if(adminUnlocked()||unlocked[i]){view="edit:"+i;render();panel.scrollTop=0}else{view="unlock:"+i+":editar";render();panel.scrollTop=0}}
+ else if(act==="save-edit"){if(!adminUnlocked()&&!unlocked[i]){view="unlock:"+i+":editar";render();toast("Confirme o código para editar 🔒");return}
   update(i,function(b){
    var s=$("#vc-e-servico").value.trim();if(KIND==="pedido")b.items=s;else b.servico=s;
    var ex=$("#vc-e-extra");if(ex){if(KIND==="pedido")b.mode=ex.value;else b.carro=ex.value}
@@ -1163,7 +1188,7 @@ body.addEventListener("click",function(e){
   ponte='<a class="vc-btn vc-wa" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent(msg)+'">'+WA+'Avisar a loja no WhatsApp</a>';
   view="mine";render();toast("Edição salva e loja avisada no painel ✓");
  }
- else if(act==="cancel"){
+ else if(act==="cancel"){if(!adminUnlocked()&&!unlocked[i]){view="unlock:"+i+":cancelar";render();panel.scrollTop=0;return}
   if(!confirm("Cancelar este "+ITEM+"? A loja é avisada no painel."))return;
   update(i,function(b){b.status="cancelado"},"cancelou o "+ITEM);var bc=norm(bookings()[i],i);ponte='<a class="vc-btn vc-wa" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Sou "+bc.nome+". Cancelei meu "+ITEM+" no site: "+bc.servico+". Código "+bc.id)+'">'+WA+'Avisar a loja no WhatsApp</a>';render();toast("Cancelado e loja avisada ✓");
  }
