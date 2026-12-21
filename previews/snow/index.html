@@ -930,6 +930,9 @@ var CFG={"site": "SNOW Estética Automotiva", "slug": "snow", "kind": "agendamen
 var KIND=CFG.kind, ITEM=KIND==="pedido"?"pedido":"agendamento", ITEMS=KIND==="pedido"?"pedidos":"agendamentos";
 var K_BOOK=CFG.key, K_USER=CFG.slug+"-conta", K_NOTICE=CFG.slug+"-avisos-admin", K_READ=CFG.slug+"-avisos-lidos";
 var suppress=false, demo=false, view="mine", provider="whatsapp";
+var OWNER_PASS="loja123";
+function adminUnlocked(){try{return sessionStorage.getItem(CFG.slug+"-admin-ok")==="1"}catch(e){return false}}
+function lockAdmin(){try{sessionStorage.removeItem(CFG.slug+"-admin-ok")}catch(e){} demo=false}
 function $(s,r){return (r||document).querySelector(s)}
 function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
@@ -984,7 +987,7 @@ var panel=$("#vcpconta"),body=$("#vc-body");
 function open(v){view=v||"mine";panel.classList.add("aberto");document.body.style.overflow="hidden";render();panel.scrollTop=0}
 function close(){panel.classList.remove("aberto");document.body.style.overflow="";if(location.hash==="#meu-"+ITEM||location.hash==="#admin")history.replaceState(null,""," ")}
 $("#vcpconta-btn").addEventListener("click",function(){open("mine")});
-if(location.hash==="#meu-"+ITEM)open("mine"); if(location.hash==="#admin")open("admin");
+if(location.hash==="#meu-"+ITEM)open("mine"); if(location.hash==="#admin")open(adminUnlocked()?"admin":"admin-login");
 badge();
 
 function head(titulo,sub){return '<div class="vc-top"><h2>'+esc(titulo)+'</h2><button class="vc-x" data-act="close" aria-label="Fechar">✕</button></div><p class="vc-sub">'+esc(sub)+'</p>'}
@@ -999,7 +1002,7 @@ function loginHTML(){
  +'<div class="vc-card"><h3>Já tenho um '+ITEM+'</h3><p>Busque pelo código ou pelo WhatsApp usado.</p>'
  +'<label>Código ou WhatsApp</label><input id="vc-search" placeholder="Ex.: código ou (15) 9....-....">'
  +'<button class="vc-btn" data-act="search">Buscar meu '+ITEM+'</button><div id="vc-found"></div></div>'
- +'<button class="vc-btn ghost" data-act="admin">Área da loja · painel e gráficos</button>';
+ +'<button class="vc-btn ghost" data-act="admin">🔒 Área da loja · só o dono</button>';
 }
 function formHTML(){
  var t=provider==="gmail"?"Gmail":provider==="facebook"?"Facebook":"nome e WhatsApp";
@@ -1032,7 +1035,7 @@ function mineHTML(){
  h+=list.length?list.map(function(b){return cardHTML(b,false)}).join("")
    :'<div class="vc-card"><p>Nenhum '+ITEM+' nesta conta ainda. Faça um pelo site que ele aparece aqui, com opção de editar.</p></div>';
  h+='<div class="vc-card"><h3>Buscar outro '+ITEM+'</h3><label>Código ou WhatsApp</label><input id="vc-search" placeholder="Código ou WhatsApp"><button class="vc-btn ghost" data-act="search">Buscar</button><div id="vc-found"></div></div>';
- h+='<button class="vc-btn ghost" data-act="admin">Área da loja · painel e gráficos</button>'
+ h+='<button class="vc-btn ghost" data-act="admin">🔒 Área da loja · só o dono</button>'
    +'<button class="vc-btn ghost" data-act="logout">Sair da conta</button>';
  return h;
 }
@@ -1058,7 +1061,16 @@ function demoData(){var out=[],sv=CFG.demoServices||["Serviço A","Serviço B","
  for(var d=6;d>=0;d--){var n=[1,2,1,3,2,4,3][6-d];for(var j=0;j<n;j++){var dt=new Date();dt.setDate(dt.getDate()-d);
   out.push({nome:"Cliente exemplo",servico:sv[(d+j)%sv.length],dia:dt.toISOString().slice(0,10),hora:"10:00",status:j===0&&d===0?"novo":(j===1?"editado":"confirmado"),criadoEm:dt.toISOString()})}}
  return out}
+function adminLoginHTML(){
+ return head("Área da loja · "+CFG.site,"Só o dono entra aqui. Coloca a senha da loja para ver painel, gráficos e avisos.")
+ +'<div class="vc-card"><h3>🔒 Login do dono</h3>'
+ +'<label>Senha da loja</label><input id="vc-owner-pass" type="password" autocomplete="current-password" placeholder="Senha do dono">'
+ +'<button class="vc-btn" data-act="admin-login">Entrar no painel</button>'
+ +'<button class="vc-btn ghost" data-act="back">Voltar</button>'
+ +'<p class="vc-note">Cliente não vê esta área. Na entrega, a senha é trocada pela do dono e o painel sincroniza entre aparelhos.</p></div>';
+}
 function adminHTML(){
+ if(!adminUnlocked())return adminLoginHTML();
  var raw=demo?demoData():bookings(),all=raw.map(norm);
  var hoje=new Date().toISOString().slice(0,10);
  var ativos=all.filter(function(b){return b.status!=="cancelado"});
@@ -1095,13 +1107,14 @@ function adminHTML(){
  h+=all.length?all.slice().reverse().map(function(b){return cardHTML(b,!demo)}).join("")
   :'<div class="vc-card"><p>Nenhum '+ITEM+' ainda nesta prévia.</p></div>';
  h+='<button class="vc-btn ghost" data-act="demo">'+(demo?"Voltar aos dados reais":"Ver gráficos com exemplo")+'</button>'
-  +'<button class="vc-btn ghost" data-act="back">Voltar para minha conta</button>'
+  +'<button class="vc-btn ghost" data-act="admin-lock">🔒 Travar área da loja</button>'
+   +'<button class="vc-btn ghost" data-act="back">Voltar para minha conta</button>'
   +'<p class="vc-note">Nesta prévia os dados ficam neste aparelho. Na entrega ligamos o banco da loja: o cliente edita do celular dele e o aviso cai neste painel em tempo real, em qualquer aparelho.</p>';
  return h;
 }
 function render(){
- body.innerHTML=view==="admin"?adminHTML():view.indexOf("edit:")===0?editHTML(+view.slice(5)):mineHTML();
- if(view==="admin"&&!demo){save(K_READ,Date.now());badge()}
+ body.innerHTML=view==="admin-login"?adminLoginHTML():view==="admin"?adminHTML():view.indexOf("edit:")===0?editHTML(+view.slice(5)):mineHTML();
+ if(view==="admin"&&adminUnlocked()&&!demo){save(K_READ,Date.now());badge()}
  var f=$("#vc-form");if(f&&provider)f.innerHTML=formHTML();
 }
 function update(i,fn,aviso){
@@ -1112,6 +1125,7 @@ function update(i,fn,aviso){
  notify(aviso.indexOf("cancel")===0?"cancelado":aviso.indexOf("confirm")===0?"confirmado":"editado",
   aviso+": "+(b[i].nome||"cliente")+" · "+(b[i].servico||b[i].items||"")+(b[i].dia?" · "+fmtDate(b[i].dia):"")+(b[i].hora?" às "+b[i].hora:""));
 }
+body.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target&&e.target.id==="vc-owner-pass"){e.preventDefault();var b=body.querySelector('[data-act="admin-login"]');if(b)b.click()}});
 body.addEventListener("click",function(e){
  var el=e.target.closest&&e.target.closest("[data-act]");if(!el)return;
  var act=el.getAttribute("data-act"),i=+el.getAttribute("data-i");
@@ -1135,7 +1149,14 @@ body.addEventListener("click",function(e){
   var res=bookings().map(norm).filter(function(b){return String(b.id).toLowerCase()===q.toLowerCase()||(digits(q).length>=8&&digits(b.fone)===digits(q))});
   found.innerHTML=res.length?res.map(function(b){return cardHTML(b,false)}).join(""):'<p class="vc-note">Não achei neste aparelho. Confira o código/WhatsApp ou fale com a loja.</p>';
  }
- else if(act==="admin"){view="admin";render();panel.scrollTop=0}
+ else if(act==="admin"){view=adminUnlocked()?"admin":"admin-login";render();panel.scrollTop=0;var op=$("#vc-owner-pass");if(op)op.focus()}
+ else if(act==="admin-login"){
+   var pass=(($("#vc-owner-pass")||{}).value||"").trim();
+   if(pass!==OWNER_PASS){toast("Senha errada. Área da loja continua travada 🔒");return}
+   try{sessionStorage.setItem(CFG.slug+"-admin-ok","1")}catch(err){}
+   view="admin";render();panel.scrollTop=0;toast("Painel da loja aberto ✓");
+ }
+ else if(act==="admin-lock"){lockAdmin();view="mine";render();toast("Área da loja travada 🔒")}
  else if(act==="back"){view="mine";demo=false;render()}
  else if(act==="demo"){demo=!demo;render()}
  else if(act==="edit"){view="edit:"+i;render();panel.scrollTop=0}
