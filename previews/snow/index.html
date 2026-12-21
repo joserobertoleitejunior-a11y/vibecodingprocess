@@ -872,4 +872,297 @@ document.getElementById('confirm').onclick=()=>{
  }
 })();
 </script>
+<!-- vcp-conta-inicio: conferir/editar + login Gmail/Facebook (prévia local) + dashboard admin com gráficos e avisos -->
+<style>
+#vcpconta-btn,#vcpconta{--vcp-accent:#1d7fe0;--vcp-accent2:#38bdf8;--vcp-bg:#071426;--vcp-text:#f0f7ff;--vcp-card:rgba(255,255,255,.07);--vcp-line:rgba(147,197,253,.35);--vcp-input:#fff}
+#vcpconta-btn{position:fixed;right:14px;bottom:88px;z-index:9990;display:flex;align-items:center;gap:8px;padding:13px 16px;border:0;border-radius:999px;background:var(--vcp-accent,#2563eb);color:#fff;font:800 15px system-ui,-apple-system,sans-serif;box-shadow:0 12px 30px rgba(0,0,0,.38);cursor:pointer;max-width:calc(100vw - 28px)}
+#vcpconta-btn:active{transform:scale(.97)}
+#vcpconta-btn svg{width:20px;height:20px;flex:none}
+#vcpconta-badge{display:none;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e11d48;color:#fff;font:800 13px/22px system-ui;text-align:center}
+#vcpconta{position:fixed;inset:0;z-index:9996;background:var(--vcp-bg,#0b1220);color:var(--vcp-text,#f8fafc);overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#vcpconta.aberto{display:block}
+.vc-wrap{max-width:620px;margin:0 auto;padding:18px 16px 110px}
+.vc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.vc-top h2{margin:0;font-size:26px;line-height:1.15}
+.vc-x{width:44px;height:44px;flex:none;border-radius:999px;border:1px solid var(--vcp-line,rgba(255,255,255,.25));background:transparent;color:inherit;font-size:20px;cursor:pointer}
+.vc-sub{opacity:.82;font-size:16px;line-height:1.5;margin:6px 0 18px}
+.vc-card{background:var(--vcp-card,rgba(255,255,255,.08));border:1px solid var(--vcp-line,rgba(255,255,255,.18));border-radius:20px;padding:18px;margin:0 0 14px}
+.vc-card h3{margin:0 0 6px;font-size:20px}
+.vc-card p{margin:4px 0;font-size:16px;line-height:1.55}
+.vc-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:14px 16px;margin:10px 0 0;border:0;border-radius:16px;background:var(--vcp-accent,#2563eb);color:#fff;font:800 17px system-ui;cursor:pointer;text-decoration:none;box-sizing:border-box;text-align:center}
+.vc-btn.ghost{background:transparent;color:inherit;border:1.5px solid var(--vcp-line,rgba(255,255,255,.35))}
+.vc-btn.danger{background:#be123c}
+.vc-btn.small{min-height:48px;font-size:15px;padding:10px 12px}
+.vc-row{display:flex;gap:10px}.vc-row>*{flex:1}
+.vc-social{background:#fff;color:#1f2937;border:1px solid #d1d5db}
+.vc-social.fb{background:#1877f2;color:#fff;border-color:#1877f2}
+.vc-social svg{width:24px;height:24px;flex:none}
+.vc label{display:block;font:700 15px system-ui;margin:14px 0 6px}
+.vc input,.vc select,.vc textarea{width:100%;box-sizing:border-box;padding:15px;border-radius:14px;border:1.5px solid var(--vcp-line,rgba(255,255,255,.3));background:var(--vcp-input,rgba(255,255,255,.95));color:#111827;font:600 16px system-ui}
+.vc-note{font-size:13.5px;opacity:.75;line-height:1.5;margin-top:12px}
+.vc-tag{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--vcp-accent,#2563eb);color:#fff;font:800 12.5px system-ui;text-transform:uppercase;letter-spacing:.04em}
+.vc-tag.editado{background:#d97706}.vc-tag.cancelado{background:#be123c}.vc-tag.confirmado{background:#15803d}
+.vc-kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 14px}
+.vc-kpi{background:var(--vcp-card,rgba(255,255,255,.08));border:1px solid var(--vcp-line,rgba(255,255,255,.18));border-radius:18px;padding:16px}
+.vc-kpi b{display:block;font-size:34px;line-height:1}
+.vc-kpi span{font-size:14px;opacity:.8}
+.vc-bars{display:flex;align-items:flex-end;gap:8px;height:150px;margin-top:14px}
+.vc-bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
+.vc-bar i{display:block;width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:var(--vcp-accent,#2563eb);min-height:4px}
+.vc-bar b{font-size:14px}.vc-bar small{font-size:11.5px;opacity:.75;text-align:center;word-break:break-word}
+.vc-hbar{display:grid;grid-template-columns:minmax(90px,1.2fr) 2fr 34px;align-items:center;gap:10px;margin:10px 0;font-size:15px}
+.vc-hbar .tr{height:18px;border-radius:999px;background:rgba(127,127,127,.25);overflow:hidden}
+.vc-hbar .fl{height:100%;border-radius:999px;background:var(--vcp-accent2,#f59e0b)}
+.vc-donut{width:150px;height:150px;border-radius:50%;margin:12px auto;display:flex;align-items:center;justify-content:center}
+.vc-donut i{width:92px;height:92px;border-radius:50%;background:var(--vcp-bg,#0b1220);display:flex;align-items:center;justify-content:center;font:800 22px system-ui;font-style:normal;text-align:center}
+.vc-legend{font-size:15px;line-height:1.9}
+.vc-dot{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px}
+.vc-aviso{border-left:5px solid var(--vcp-accent,#2563eb);padding:10px 0 10px 12px;margin:12px 0}
+.vc-aviso small{opacity:.7}
+#vcpconta-toast{position:fixed;left:50%;bottom:158px;transform:translateX(-50%) translateY(20px);z-index:9999;background:#111827;color:#fff;padding:14px 18px;border-radius:16px;font:700 15.5px system-ui;box-shadow:0 14px 34px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:.3s;max-width:calc(100vw - 32px);text-align:center}
+#vcpconta-toast.show{opacity:1;transform:translateX(-50%)}
+@media(min-width:640px){.vc-kpis{grid-template-columns:repeat(4,1fr)}}
+</style>
+<script>
+(function(){
+"use strict";
+var CFG={"site": "SNOW Estética Automotiva", "slug": "snow", "kind": "agendamento", "key": "snow-agendamentos", "wa": "5515997028373", "extraLabel": "Carro", "demoServices": ["Lavagem detalhada", "Polimento técnico", "Revitalização de faróis"]};
+var KIND=CFG.kind, ITEM=KIND==="pedido"?"pedido":"agendamento", ITEMS=KIND==="pedido"?"pedidos":"agendamentos";
+var K_BOOK=CFG.key, K_USER=CFG.slug+"-conta", K_NOTICE=CFG.slug+"-avisos-admin", K_READ=CFG.slug+"-avisos-lidos";
+var suppress=false, demo=false, view="mine", provider="whatsapp";
+function $(s,r){return (r||document).querySelector(s)}
+function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function digits(s){return String(s||"").replace(/\D/g,"")}
+function nowISO(){return new Date().toISOString()}
+function fmtDate(d){if(!d)return"";var m=String(d).match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[3]+"/"+m[2]+"/"+m[1];return String(d)}
+function fmtWhen(iso){if(!iso)return"";var d=new Date(iso);return isNaN(d)?"":d.toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}
+function toast(msg){var t=$("#vcpconta-toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},3400)}
+function bookings(){var b=load(K_BOOK,[]);return Array.isArray(b)?b:[]}
+function norm(b,i){return{idx:i,id:b.id||b.code||b.codigo||("n"+(i+1)),nome:b.nome||b.name||"",fone:b.zap||b.fone||b.phone||"",email:b.email||"",servico:b.servico||b.items||b.service||"",dia:b.dia||b.data||"",hora:b.hora||"",extra:b.carro||b.mode||b.modo||"",obs:b.obs||b.note||"",status:b.status||"novo",criado:b.criadoEm||b.createdAt||"",atualizado:b.atualizadoEm||""}}
+function notices(){var n=load(K_NOTICE,[]);return Array.isArray(n)?n:[]}
+function unread(){var r=load(K_READ,0);return notices().filter(function(n){return n.ts>r}).length}
+function badge(){var u=unread(),b=$("#vcpconta-badge");if(b){b.style.display=u?"block":"none";b.textContent=u>9?"9+":u}}
+function notify(tipo,texto){var n=notices();n.unshift({tipo:tipo,texto:texto,ts:Date.now(),quando:nowISO()});save(K_NOTICE,n.slice(0,80));badge();
+ try{if(window.BroadcastChannel)new BroadcastChannel(CFG.slug+"-admin").postMessage(tipo)}catch(e){}}
+function user(){return load(K_USER,null)}
+function mine(){var u=user(),all=bookings().map(norm);if(!u)return[];
+ return all.filter(function(b){return (u.fone&&digits(b.fone)&&digits(b.fone)===digits(u.fone))||(u.email&&b.email&&b.email.toLowerCase()===u.email.toLowerCase())||(u.nome&&b.nome&&b.nome.trim().toLowerCase()===u.nome.trim().toLowerCase())})}
+
+/* intercepta criação/edição feita pelo fluxo original do site -> aviso no painel */
+try{var origSet=Storage.prototype.setItem;
+ Storage.prototype.setItem=function(k,v){var before=null;if(k===K_BOOK&&!suppress){try{before=JSON.parse(localStorage.getItem(k)||"[]")}catch(e){before=[]}}
+  origSet.apply(this,arguments);
+  if(k===K_BOOK&&!suppress&&before){try{var after=JSON.parse(v||"[]");
+   if(after.length>before.length){var b=norm(after[after.length-1],after.length-1);
+    if(!after[after.length-1].criadoEm){after[after.length-1].criadoEm=nowISO();suppress=true;origSet.call(localStorage,k,JSON.stringify(after));suppress=false}
+    notify("novo","Novo "+ITEM+": "+(b.nome||"cliente")+" · "+b.servico+(b.dia?" · "+fmtDate(b.dia):"")+(b.hora?" às "+b.hora:""));
+    toast("Pronto! A loja foi avisada no painel.")}
+  }catch(e){}}}}catch(e){}
+window.addEventListener("storage",function(e){if(e.key===K_NOTICE||e.key===K_BOOK){badge();if($("#vcpconta").classList.contains("aberto"))render()}});
+try{if(window.BroadcastChannel)new BroadcastChannel(CFG.slug+"-admin").onmessage=function(){badge();if($("#vcpconta").classList.contains("aberto"))render()}}catch(e){}
+
+/* Agro: salvar pedido ao enviar no WhatsApp (fluxo original só guardava na visita) */
+if(KIND==="pedido"){document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("#sendWhats");if(!a)return;
+ try{var st=window.state;if(!st||!st.cart||!Object.keys(st.cart).length)return;
+  var items=Object.keys(st.cart).map(function(id){return st.cart[id]+"x "+((window.PRODUCTS&&window.PRODUCTS[id])?window.PRODUCTS[id].name:id)}).join(", ");
+  var nome=($("#custName")&&$("#custName").value)||(st.user&&st.user.name)||"";
+  var fone=(st.user&&st.user.phone)||(user()&&user().fone)||"";
+  var b=bookings();b.push({id:"P"+Date.now().toString(36).toUpperCase(),nome:nome,fone:fone,items:items,mode:st.delivery==="entrega"?"Entrega":"Retirada",obs:($("#bagNote")&&$("#bagNote").value)||"",status:"novo",criadoEm:nowISO()});
+  save(K_BOOK,b)}catch(err){}},true)}
+
+var G='<svg viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.7-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.7-.4-3.9z"/></svg>';
+var F='<svg viewBox="0 0 24 24" fill="#fff"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V4.9c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7V11H8.3v3h2.4v7h2.8z"/></svg>';
+var CAL='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M9 16l2 2 4-4"/></svg>';
+
+var root=document.createElement("div");
+root.innerHTML='<button id="vcpconta-btn" type="button">'+CAL+'<span>Conferir meu '+ITEM+'</span><span id="vcpconta-badge"></span></button>'
+ +'<div id="vcpconta" role="dialog" aria-modal="true"><div class="vc-wrap vc" id="vc-body"></div></div><div id="vcpconta-toast"></div>';
+document.body.appendChild(root);
+var panel=$("#vcpconta"),body=$("#vc-body");
+function open(v){view=v||"mine";panel.classList.add("aberto");document.body.style.overflow="hidden";render();panel.scrollTop=0}
+function close(){panel.classList.remove("aberto");document.body.style.overflow="";if(location.hash==="#meu-"+ITEM||location.hash==="#admin")history.replaceState(null,""," ")}
+$("#vcpconta-btn").addEventListener("click",function(){open("mine")});
+if(location.hash==="#meu-"+ITEM)open("mine"); if(location.hash==="#admin")open("admin");
+badge();
+
+function head(titulo,sub){return '<div class="vc-top"><h2>'+esc(titulo)+'</h2><button class="vc-x" data-act="close" aria-label="Fechar">✕</button></div><p class="vc-sub">'+esc(sub)+'</p>'}
+function loginHTML(){
+ return head("Conferir meu "+ITEM,"Entre para ver, editar ou cancelar. Tudo que você mudar avisa a loja no painel dela.")
+ +'<div class="vc-card"><h3>Entrar</h3>'
+ +'<button class="vc-btn vc-social" data-act="provider" data-p="gmail">'+G+'Continuar com Gmail</button>'
+ +'<button class="vc-btn vc-social fb" data-act="provider" data-p="facebook">'+F+'Continuar com Facebook</button>'
+ +'<button class="vc-btn ghost" data-act="provider" data-p="whatsapp">Entrar com nome e WhatsApp</button>'
+ +'<div id="vc-form"></div>'
+ +'<p class="vc-note">Nesta prévia sua conta fica salva neste aparelho. Na entrega do site ligamos o login oficial do Google/Facebook e a sincronização com a loja, para valer em qualquer celular.</p></div>'
+ +'<div class="vc-card"><h3>Já tenho um '+ITEM+'</h3><p>Busque pelo código ou pelo WhatsApp usado.</p>'
+ +'<label>Código ou WhatsApp</label><input id="vc-search" placeholder="Ex.: código ou (15) 9....-....">'
+ +'<button class="vc-btn" data-act="search">Buscar meu '+ITEM+'</button><div id="vc-found"></div></div>'
+ +'<button class="vc-btn ghost" data-act="admin">Área da loja · painel e gráficos</button>';
+}
+function formHTML(){
+ var t=provider==="gmail"?"Gmail":provider==="facebook"?"Facebook":"nome e WhatsApp";
+ var h='<label>Seu nome</label><input id="vc-nome" autocomplete="name" placeholder="Seu nome">';
+ if(provider==="gmail")h+='<label>Seu Gmail</label><input id="vc-email" type="email" autocomplete="email" placeholder="voce@gmail.com">';
+ if(provider==="facebook")h+='<label>E-mail ou celular do Facebook</label><input id="vc-email" autocomplete="email" placeholder="e-mail ou celular">';
+ h+='<label>Seu WhatsApp</label><input id="vc-fone" inputmode="tel" autocomplete="tel" placeholder="(15) 9....-....">';
+ h+='<button class="vc-btn" data-act="login">Entrar com '+t+'</button>';
+ return h;
+}
+function cardHTML(b,admin){
+ var h='<div class="vc-card"><span class="vc-tag '+esc(b.status)+'">'+esc(b.status)+'</span>'
+  +'<h3 style="margin-top:10px">'+esc(b.servico||ITEM)+'</h3>'
+  +'<p>'+(b.dia?"📅 "+esc(fmtDate(b.dia))+" ":"")+(b.hora?"· 🕐 "+esc(b.hora):"")+(b.extra?"<br>"+esc(b.extra):"")+(b.obs?"<br>"+esc(b.obs):"")+'</p>'
+  +'<p>'+esc(b.nome)+(b.fone?" · "+esc(b.fone):"")+'<br><small>Código '+esc(b.id)+(b.criado?" · feito em "+esc(fmtWhen(b.criado)):"")+(b.atualizado?" · editado em "+esc(fmtWhen(b.atualizado)):"")+'</small></p>';
+ if(b.status!=="cancelado"){
+  if(admin)h+='<div class="vc-row"><button class="vc-btn small" data-act="confirm" data-i="'+b.idx+'">Confirmar</button>'
+   +'<button class="vc-btn small ghost" data-act="edit" data-i="'+b.idx+'">Editar</button>'
+   +'<button class="vc-btn small danger" data-act="cancel" data-i="'+b.idx+'">Cancelar</button></div>';
+  else h+='<div class="vc-row"><button class="vc-btn small" data-act="edit" data-i="'+b.idx+'">Editar</button>'
+   +'<button class="vc-btn small danger" data-act="cancel" data-i="'+b.idx+'">Cancelar</button></div>';
+ }
+ return h+'</div>';
+}
+function mineHTML(){
+ var u=user();if(!u)return loginHTML();
+ var list=mine().slice().reverse();
+ var h=head("Olá, "+(u.nome||"").split(" ")[0]+"!","Conta "+({gmail:"Gmail",facebook:"Facebook",whatsapp:"WhatsApp"}[u.provider]||"")+(u.email?" · "+u.email:"")+(u.fone?" · "+u.fone:""));
+ h+='<h3 style="font-size:21px;margin:4px 0 12px">Meus '+ITEMS+'</h3>';
+ h+=list.length?list.map(function(b){return cardHTML(b,false)}).join("")
+   :'<div class="vc-card"><p>Nenhum '+ITEM+' nesta conta ainda. Faça um pelo site que ele aparece aqui, com opção de editar.</p></div>';
+ h+='<div class="vc-card"><h3>Buscar outro '+ITEM+'</h3><label>Código ou WhatsApp</label><input id="vc-search" placeholder="Código ou WhatsApp"><button class="vc-btn ghost" data-act="search">Buscar</button><div id="vc-found"></div></div>';
+ h+='<button class="vc-btn ghost" data-act="admin">Área da loja · painel e gráficos</button>'
+   +'<button class="vc-btn ghost" data-act="logout">Sair da conta</button>';
+ return h;
+}
+function editHTML(i){
+ var b=norm(bookings()[i],i);
+ var h=head("Editar "+ITEM,"Salvou, a loja é avisada na hora no painel dela.");
+ h+='<div class="vc-card"><label>'+(KIND==="pedido"?"Itens do pedido":"Serviço")+'</label><input id="vc-e-servico" value="'+esc(b.servico)+'">';
+ if(KIND==="pedido"){
+  h+='<label>Entrega ou retirada</label><select id="vc-e-extra"><option'+(b.extra==="Entrega"?" selected":"")+'>Entrega</option><option'+(b.extra==="Retirada"?" selected":"")+'>Retirada</option></select>'
+   +'<label>Observação</label><textarea id="vc-e-obs" rows="2">'+esc(b.obs)+'</textarea>';
+ }else{
+  h+='<label>Dia</label><input id="vc-e-dia" value="'+esc(b.dia)+'" placeholder="AAAA-MM-DD ou seg 22/12">'
+   +'<label>Hora</label><input id="vc-e-hora" value="'+esc(b.hora)+'" placeholder="14:00">';
+  if(CFG.extraLabel)h+='<label>'+esc(CFG.extraLabel)+'</label><input id="vc-e-extra" value="'+esc(b.extra)+'">';
+ }
+ h+='<label>Nome</label><input id="vc-e-nome" value="'+esc(b.nome)+'">'
+  +'<label>WhatsApp</label><input id="vc-e-fone" inputmode="tel" value="'+esc(b.fone)+'">'
+  +'<button class="vc-btn" data-act="save-edit" data-i="'+i+'">Salvar edição</button>'
+  +'<button class="vc-btn ghost" data-act="back">Voltar sem salvar</button></div>';
+ return h;
+}
+function demoData(){var out=[],sv=CFG.demoServices||["Serviço A","Serviço B","Serviço C"];
+ for(var d=6;d>=0;d--){var n=[1,2,1,3,2,4,3][6-d];for(var j=0;j<n;j++){var dt=new Date();dt.setDate(dt.getDate()-d);
+  out.push({nome:"Cliente exemplo",servico:sv[(d+j)%sv.length],dia:dt.toISOString().slice(0,10),hora:"10:00",status:j===0&&d===0?"novo":(j===1?"editado":"confirmado"),criadoEm:dt.toISOString()})}}
+ return out}
+function adminHTML(){
+ var raw=demo?demoData():bookings(),all=raw.map(norm);
+ var hoje=new Date().toISOString().slice(0,10);
+ var ativos=all.filter(function(b){return b.status!=="cancelado"});
+ var kpis=[[ativos.filter(function(b){return b.dia===hoje||String(b.criado).slice(0,10)===hoje}).length,"hoje"],
+  [ativos.length,ITEMS+" ativos"],[all.filter(function(b){return b.status==="novo"}).length,"novos"],
+  [all.filter(function(b){return b.status==="editado"}).length,"editados"]];
+ var h=head("Painel da loja · "+CFG.site,(demo?"EXEMPLO na tela (não salva nada). ":"")+"Novo, edição e cancelamento caem aqui como aviso.");
+ h+='<div class="vc-kpis">'+kpis.map(function(k){return '<div class="vc-kpi"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>'}).join("")+'</div>';
+ /* gráfico últimos 7 dias */
+ var days=[],max=1;
+ for(var d=6;d>=0;d--){var dt=new Date();dt.setDate(dt.getDate()-d);var iso=dt.toISOString().slice(0,10);
+  var c=all.filter(function(b){return String(b.criado).slice(0,10)===iso||b.dia===iso}).length;max=Math.max(max,c);
+  days.push({label:["dom","seg","ter","qua","qui","sex","sáb"][dt.getDay()],c:c})}
+ h+='<div class="vc-card"><h3>'+ITEMS[0].toUpperCase()+ITEMS.slice(1)+' nos últimos 7 dias</h3><div class="vc-bars">'
+  +days.map(function(x){return '<div class="vc-bar"><b>'+x.c+'</b><i style="height:'+Math.round(x.c/max*100)+'%"></i><small>'+x.label+'</small></div>'}).join("")+'</div></div>';
+ /* por serviço */
+ var byS={};ativos.forEach(function(b){var s=(b.servico||"—").split(",")[0];byS[s]=(byS[s]||0)+1});
+ var top=Object.keys(byS).sort(function(a,b){return byS[b]-byS[a]}).slice(0,6),ms=Math.max.apply(null,top.map(function(s){return byS[s]}).concat([1]));
+ h+='<div class="vc-card"><h3>Mais pedidos</h3>'+(top.length?top.map(function(s){
+  return '<div class="vc-hbar"><span>'+esc(s)+'</span><span class="tr"><span class="fl" style="display:block;width:'+Math.round(byS[s]/ms*100)+'%"></span></span><b>'+byS[s]+'</b></div>'}).join("")
+  :'<p>Ainda sem dados.</p>')+'</div>';
+ /* status donut */
+ var st={novo:0,confirmado:0,editado:0,cancelado:0};all.forEach(function(b){st[b.status]=(st[b.status]||0)+1});
+ var tot=Math.max(all.length,1),cols={novo:"#2563eb",confirmado:"#16a34a",editado:"#d97706",cancelado:"#be123c"},acc=0,seg=[];
+ Object.keys(st).forEach(function(k){var p=st[k]/tot*100;if(p>0)seg.push(cols[k]+" "+acc+"% "+(acc+p)+"%");acc+=p});
+ h+='<div class="vc-card"><h3>Situação</h3><div class="vc-donut" style="background:conic-gradient('+(seg.join(",")||"#64748b 0 100%")+')"><i>'+all.length+'<br><small style="font-size:11px">total</small></i></div>'
+  +'<div class="vc-legend">'+Object.keys(st).map(function(k){return '<span class="vc-dot" style="background:'+cols[k]+'"></span>'+k+': <b>'+st[k]+'</b><br>'}).join("")+'</div></div>';
+ /* avisos */
+ var ns=demo?[{tipo:"novo",texto:"Novo "+ITEM+" de exemplo",quando:nowISO()}]:notices();
+ h+='<div class="vc-card"><h3>🔔 Avisos para a loja</h3>'+(ns.length?ns.slice(0,15).map(function(n){
+  return '<div class="vc-aviso"><b>'+esc(n.tipo)+'</b> · '+esc(n.texto)+'<br><small>'+esc(fmtWhen(n.quando))+'</small></div>'}).join("")
+  :'<p>Nenhum aviso ainda. Quando o cliente fizer, editar ou cancelar, aparece aqui.</p>')+'</div>';
+ h+='<h3 style="font-size:21px;margin:18px 0 12px">Todos os '+ITEMS+'</h3>';
+ h+=all.length?all.slice().reverse().map(function(b){return cardHTML(b,!demo)}).join("")
+  :'<div class="vc-card"><p>Nenhum '+ITEM+' ainda nesta prévia.</p></div>';
+ h+='<button class="vc-btn ghost" data-act="demo">'+(demo?"Voltar aos dados reais":"Ver gráficos com exemplo")+'</button>'
+  +'<button class="vc-btn ghost" data-act="back">Voltar para minha conta</button>'
+  +'<p class="vc-note">Nesta prévia os dados ficam neste aparelho. Na entrega ligamos o banco da loja: o cliente edita do celular dele e o aviso cai neste painel em tempo real, em qualquer aparelho.</p>';
+ return h;
+}
+function render(){
+ body.innerHTML=view==="admin"?adminHTML():view.indexOf("edit:")===0?editHTML(+view.slice(5)):mineHTML();
+ if(view==="admin"&&!demo){save(K_READ,Date.now());badge()}
+ var f=$("#vc-form");if(f&&provider)f.innerHTML=formHTML();
+}
+function update(i,fn,aviso){
+ var b=bookings();if(!b[i])return;fn(b[i]);
+ b[i].atualizadoEm=nowISO();
+ b[i].historico=(b[i].historico||[]).concat([{quando:nowISO(),oQue:aviso}]);
+ suppress=true;save(K_BOOK,b);suppress=false;
+ notify(aviso.indexOf("cancel")===0?"cancelado":aviso.indexOf("confirm")===0?"confirmado":"editado",
+  aviso+": "+(b[i].nome||"cliente")+" · "+(b[i].servico||b[i].items||"")+(b[i].dia?" · "+fmtDate(b[i].dia):"")+(b[i].hora?" às "+b[i].hora:""));
+}
+body.addEventListener("click",function(e){
+ var el=e.target.closest&&e.target.closest("[data-act]");if(!el)return;
+ var act=el.getAttribute("data-act"),i=+el.getAttribute("data-i");
+ if(act==="close")close();
+ else if(act==="provider"){provider=el.getAttribute("data-p");var f=$("#vc-form");if(f){f.innerHTML=formHTML();var n=$("#vc-nome");if(n)n.focus()}}
+ else if(act==="login"){
+  var nome=($("#vc-nome")||{}).value||"",email=(($("#vc-email")||{}).value||"").trim(),fone=(($("#vc-fone")||{}).value||"").trim();
+  if(nome.trim().length<2){toast("Coloca seu nome");return}
+  if(provider==="gmail"&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("Coloca seu Gmail certinho");return}
+  if(provider==="facebook"&&email.length<5){toast("Coloca o e-mail ou celular do Facebook");return}
+  if(digits(fone).length<10){toast("Coloca seu WhatsApp com DDD");return}
+  save(K_USER,{provider:provider,nome:nome.trim(),email:email,fone:fone});
+  /* liga os itens deste WhatsApp à conta */
+  var b=bookings(),mudou=false;b.forEach(function(x){if(digits(x.zap||x.fone||x.phone)===digits(fone)&&!x.email){x.email=email;mudou=true}});
+  if(mudou){suppress=true;save(K_BOOK,b);suppress=false}
+  toast("Entrou! Seus "+ITEMS+" estão aqui.");render();
+ }
+ else if(act==="logout"){try{localStorage.removeItem(K_USER)}catch(err){}render()}
+ else if(act==="search"){
+  var q=(($("#vc-search")||{}).value||"").trim(),found=$("#vc-found");if(!q||!found)return;
+  var res=bookings().map(norm).filter(function(b){return String(b.id).toLowerCase()===q.toLowerCase()||(digits(q).length>=8&&digits(b.fone)===digits(q))});
+  found.innerHTML=res.length?res.map(function(b){return cardHTML(b,false)}).join(""):'<p class="vc-note">Não achei neste aparelho. Confira o código/WhatsApp ou fale com a loja.</p>';
+ }
+ else if(act==="admin"){view="admin";render();panel.scrollTop=0}
+ else if(act==="back"){view="mine";demo=false;render()}
+ else if(act==="demo"){demo=!demo;render()}
+ else if(act==="edit"){view="edit:"+i;render();panel.scrollTop=0}
+ else if(act==="save-edit"){
+  update(i,function(b){
+   var s=$("#vc-e-servico").value.trim();if(KIND==="pedido")b.items=s;else b.servico=s;
+   var ex=$("#vc-e-extra");if(ex){if(KIND==="pedido")b.mode=ex.value;else b.carro=ex.value}
+   var ob=$("#vc-e-obs");if(ob)b.obs=ob.value;
+   var di=$("#vc-e-dia");if(di)b.dia=di.value.trim();
+   var ho=$("#vc-e-hora");if(ho)b.hora=ho.value.trim();
+   b.nome=$("#vc-e-nome").value.trim();var f=$("#vc-e-fone").value.trim();b.zap=f;b.fone=f;
+   var u=user();if(u&&u.email)b.email=u.email;
+   b.status="editado";
+  },"editou o "+ITEM);
+  view="mine";render();
+  toast("Edição salva e loja avisada no painel ✓");
+  var b2=norm(bookings()[i],i);
+  var msg="Olá! Sou "+b2.nome+". Editei meu "+ITEM+" no site: "+b2.servico+(b2.dia?" · "+fmtDate(b2.dia):"")+(b2.hora?" às "+b2.hora:"")+". Código "+b2.id;
+  body.insertAdjacentHTML("afterbegin",'<a class="vc-btn" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent(msg)+'">Avisar a loja também no WhatsApp</a>');
+ }
+ else if(act==="cancel"){
+  if(!confirm("Cancelar este "+ITEM+"? A loja é avisada no painel."))return;
+  update(i,function(b){b.status="cancelado"},"cancelou o "+ITEM);render();toast("Cancelado e loja avisada ✓");
+ }
+ else if(act==="confirm"){update(i,function(b){b.status="confirmado"},"confirmou o "+ITEM);render();toast("Confirmado ✓")}
+});
+})();
+</script>
+<!-- vcp-conta-fim -->
 </body></html>
