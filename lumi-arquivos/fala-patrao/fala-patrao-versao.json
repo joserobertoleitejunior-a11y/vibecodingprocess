@@ -1,8 +1,8 @@
 {
- "versionCode": 60,
- "versionName": "6.0",
+ "versionCode": 61,
+ "versionName": "6.1",
  "partes": 4,
- "total": 1926298,
- "prefixo": "fala-patrao-60-parte",
- "sha256": "987185609b117b8bf0679219c862bbd1d4a088e85a7121a10a4c7b1f8edeba45"
+ "total": 1930394,
+ "prefixo": "fala-patrao-61-parte",
+ "sha256": "c6130a01f835bbb8783ee0aa19b0102e713464499e447fdf2cf543553517235d"
 }
