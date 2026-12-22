@@ -999,13 +999,14 @@ if(location.hash==="#meu-"+ITEM)open("mine"); if(location.hash==="#admin")open(a
 badge();
 function head(titulo,sub){return '<div class="vc-top"><h2>'+esc(titulo)+'</h2><button class="vc-x" data-act="close" aria-label="Fechar">✕</button></div><p class="vc-sub">'+esc(sub)+'</p>'}
 function loginHTML(){
- return head("Conferir meu "+ITEM,"Só seu WhatsApp para reconhecer você.")
+ return head("Conferir meu "+ITEM,"Seu WhatsApp + o código que você recebeu ao confirmar.")
  +'<div class="vc-card vc-simple"><div class="vc-icone">'+CAL+'</div><h3>Ver meu '+ITEM+'</h3>'
- +'<p>Use o mesmo WhatsApp que você colocou no site.</p>'
+ +'<p>Use o mesmo WhatsApp que você colocou no site e o código da confirmação.</p>'
  +'<label>Seu WhatsApp</label><input id="vc-fone" inputmode="tel" autocomplete="tel" placeholder="(15) 9....-....">'
+ +'<label>Código do '+ITEM+'</label><input id="vc-code" autocomplete="one-time-code" autocapitalize="characters" placeholder="Código recebido" style="text-transform:uppercase">'
  +'<button class="vc-btn" data-act="login">Ver meu '+ITEM+'</button>'
- +'<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Quero falar sobre meu "+ITEM+".")+'">'+WA+'Falar com a loja no WhatsApp</a>'
- +'<p class="vc-note">🔒 Para editar ou cancelar, o site pede também o código do '+ITEM+' que você recebeu ao confirmar. Só o número não cancela nada. Nesta prévia, os dados ficam neste aparelho; na entrega, sincroniza com a loja.</p></div>'
+ +'<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Perdi o código do meu "+ITEM+", pode me ajudar?")+'">'+WA+'Perdi o código · falar com a loja</a>'
+ +'<p class="vc-note">🔒 Só o número não mostra, não edita e não cancela nada: sem o código, ninguém de fora vê seu '+ITEM+'. Nesta prévia, os dados ficam neste aparelho; na entrega, sincroniza com a loja.</p></div>'
  +'<button class="vc-btn ghost" data-act="admin">🔒 Área da loja · só o dono</button>';
 }
 function cardHTML(b,admin){
@@ -1030,8 +1031,9 @@ function cardHTML(b,admin){
 }
 function mineHTML(){
  var u=user();if(!u)return loginHTML();
- var list=mine().slice().reverse();
- var nome0=(list[0]&&list[0].nome)||u.nome||"";var h=head(nome0?"Olá, "+nome0.split(" ")[0]+"!":"Olá!","WhatsApp "+(u.fone||"")+" · para editar/cancelar, confirme o código do "+ITEM+".");
+ var list=mine().filter(function(b){return unlocked[b.idx]}).slice().reverse();
+ if(!list.length)return loginHTML();
+ var nome0=(list[0]&&list[0].nome)||u.nome||"";var h=head(nome0?"Olá, "+nome0.split(" ")[0]+"!":"Olá!","WhatsApp "+(u.fone||"")+" · código confirmado, pode ver, editar ou cancelar.");
  h+='<h3 style="font-size:21px;margin:4px 0 12px">Meus '+ITEMS+'</h3>';
  h+=list.length?list.map(function(b){return cardHTML(b,false)}).join("")
    :'<div class="vc-card vc-simple"><div class="vc-icone">'+CAL+'</div><h3>Nenhum '+ITEM+' aqui ainda</h3><p>Confira se o WhatsApp é o mesmo usado no site. Se já fez e não aparece, chama a loja que ela confere com você.</p>'
@@ -1045,7 +1047,7 @@ function unlockHTML(i,acao){
  +'<div class="vc-card vc-simple"><div class="vc-icone">'+CAL+'</div><h3>🔒 Código do '+ITEM+'</h3>'
  +'<p>Sem o código, ninguém edita nem cancela pelo seu número.</p>'
  +'<label>Seu WhatsApp</label><input id="vc-u-fone" inputmode="tel" autocomplete="tel" placeholder="(15) 9....-....">'
- +'<label>Código do '+ITEM+'</label><input id="vc-u-code" autocomplete="one-time-code" autocapitalize="characters" placeholder="Ex.: SNOW-123456" style="text-transform:uppercase">'
+ +'<label>Código do '+ITEM+'</label><input id="vc-u-code" autocomplete="one-time-code" autocapitalize="characters" placeholder="Código recebido" style="text-transform:uppercase">'
  +'<button class="vc-btn" data-act="unlock" data-i="'+i+'" data-acao="'+acao+'">Confirmar e '+acao+'</button>'
  +'<button class="vc-btn ghost" data-act="back">Voltar</button>'
  +'<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Perdi o código do meu "+ITEM+", pode me ajudar?")+'">'+WA+'Perdi o código · falar com a loja</a></div>';
@@ -1142,13 +1144,19 @@ body.addEventListener("click",function(e){
  var act=el.getAttribute("data-act"),i=+el.getAttribute("data-i");
  if(act==="close")close();
  else if(act==="login"){
-  var fone=(($("#vc-fone")||{}).value||"").trim();
+  var fone=(($("#vc-fone")||{}).value||"").trim(),cod0=(($("#vc-code")||{}).value||"").trim().toUpperCase();
   if(digits(fone).length<10){toast("Coloca seu WhatsApp com DDD");return}
-  var achou=bookings().map(norm).filter(function(b){return digits(b.fone)===digits(fone)})[0];
-  save(K_USER,{provider:"whatsapp",nome:achou?achou.nome:"",fone:fone});
+  if(!cod0){toast("Coloca o código que você recebeu ao confirmar 🔒");return}
+  var lk0=CFG.slug+"-login-tentativas",tent0={n:0,ate:0};try{tent0=JSON.parse(sessionStorage.getItem(lk0)||"null")||tent0}catch(e){}
+  if(Date.now()<tent0.ate){toast("Muitas tentativas. Espera 10 minutos ou fala com a loja 🔒");return}
+  var achou=ensureCodes().map(norm).filter(function(b){return digits(b.fone)===digits(fone)&&String(b.id).toUpperCase()===cod0})[0];
+  if(!achou){tent0.n++;if(tent0.n>=5){tent0.ate=Date.now()+10*60*1000;tent0.n=0}try{sessionStorage.setItem(lk0,JSON.stringify(tent0))}catch(e){}toast("WhatsApp ou código não confere 🔒");return}
+  try{sessionStorage.removeItem(lk0)}catch(e){}
+  unlocked={};unlocked[achou.idx]=true;
+  save(K_USER,{provider:"whatsapp",nome:achou.nome||"",fone:fone});
   toast("Pronto! Seu "+ITEM+" está aqui.");render();
  }
- else if(act==="logout"){try{localStorage.removeItem(K_USER)}catch(err){}render()}
+ else if(act==="logout"){unlocked={};try{localStorage.removeItem(K_USER)}catch(err){}render()}
  else if(act==="admin"){view=adminUnlocked()?"admin":"admin-login";render();panel.scrollTop=0;var op=$("#vc-owner-pass");if(op)op.focus()}
  else if(act==="admin-login"){
    var pass=(($("#vc-owner-pass")||{}).value||"").trim();
