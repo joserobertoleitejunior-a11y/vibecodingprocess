@@ -118,11 +118,13 @@ body:after{width:124vw;height:124vw;max-width:600px;max-height:600px;top:4.5%;bo
 <section class="screen" id="hora"><h2>Qual horário?</h2><p class="lead" id="hourlead"></p><div class="opts times" id="times"></div><div class="nav"><button class="back" onclick="go('dia')">←</button><button class="cta" onclick="need('hora','dados')">Continuar</button></div></section>
 <section class="screen" id="dados"><h2>Quase lá</h2><p class="lead">Só nome e WhatsApp para confirmar.</p><input id="nome" placeholder="Seu nome" autocomplete="name"><input id="fone" placeholder="Seu WhatsApp" inputmode="tel" autocomplete="tel"><div class="card" id="resumo"></div><div class="nav"><button class="back" onclick="go('hora')">←</button><button class="cta" onclick="finish()">Confirmar no WhatsApp</button></div></section>
 
+<section class="screen" id="confirmado"><h2>Agendamento feito ✓</h2><p class="lead">Guarde seu código: é com ele + seu WhatsApp que você confere, edita ou cancela depois, em qualquer aparelho.</p><div class="card" id="confirmado-card" style="text-align:center"></div><a class="cta" id="confirmado-wa" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none;margin-top:12px">Confirmar no WhatsApp da loja</a><div class="nav"><button class="back" onclick="go('home')">←</button><button class="cta" onclick="location.hash='#meu-agendamento';location.reload()">Conferir meu agendamento</button></div></section>
+
 <section class="screen" id="horarios"><h2>Horários</h2><div class="card">Segunda<br><b>9h às 12h</b><br><br>Terça a sexta<br><b>9h às 11h30 · 13h às 18h30</b><br><br>Sábado<br><b>8h às 11h30 · 13h às 17h</b></div><div class="nav"><button class="back" onclick="go('home')">←</button><button class="cta" onclick="go('servico')">Agendar</button></div></section>
 <section class="screen" id="info"><h2>A casa</h2><div class="card">Salon Cumprimento<br>Rua Ozônia Rodrigues de Oliveira, 71<br>Vila Labrunetti · Itapetininga-SP<br><br>WhatsApp (15) 99709-0907<br>@salon_cumprimento</div><div class="nav"><button class="back" onclick="go('home')">←</button><button class="cta" onclick="go('galeria')">Ver cortes</button></div></section>
-<section class="screen" id="dono"><h2>Painel do dono</h2><p class="lead">Prévia: horários salvos neste aparelho.</p><div class="card" id="panel"></div><div class="nav"><button class="back" onclick="go('home')">←</button><button class="cta" onclick="go('home')">Voltar</button></div></section>
+<section class="screen" id="dono"><h2>Painel do dono</h2><p class="lead">Agendamentos sincronizados: o que o cliente marca no celular dele aparece aqui, em qualquer aparelho.</p><div class="card" id="panel">Toque em abrir o painel e coloque a senha da loja.</div><div class="nav"><button class="back" onclick="go('home')">←</button><button class="cta" onclick="window.__salonOpenAdmin&&window.__salonOpenAdmin()">Abrir painel da loja</button></div></section>
 </main>
-<div class="menu" id="menu"><button onclick="menu(false)">✕ Fechar</button><button onclick="menu(false);go('galeria')">Cortes</button><button onclick="menu(false);go('servico')">Agendar</button><button onclick="menu(false);go('horarios')">Horários</button><button onclick="menu(false);go('info')">Informações</button><button onclick="menu(false);go('dono')">Área do dono</button></div>
+<div class="menu" id="menu"><button onclick="menu(false)">✕ Fechar</button><button onclick="menu(false);go('galeria')">Cortes</button><button onclick="menu(false);go('servico')">Agendar</button><button onclick="menu(false);go('horarios')">Horários</button><button onclick="menu(false);go('info')">Informações</button><button onclick="menu(false);window.__salonOpenAdmin&&window.__salonOpenAdmin()">Área do dono</button></div>
 <div class="zoom" id="zoom"><button onclick="zoom(-1)">✕</button><img id="zoomimg"></div>
 <div class="sig"><span class="cube"></span>VIBE CODING PROCESS</div>
 <script>
@@ -145,10 +147,18 @@ function pickDay(i,v,el){sel.dia=v;sel.dow=days[i].getDay();pick('dia',v,el)}
 function renderTimes(){let t=sel.dow==1?['9:00','9:40','10:20','11:00','11:30']:sel.dow==6?['8:00','8:40','9:20','10:00','10:40','11:00','13:00','13:40','14:20','15:00','15:40','16:20']:['9:00','9:40','10:20','11:00','13:00','13:40','14:20','15:00','15:40','16:20','17:00','17:40'];
 hourlead.textContent=sel.dia+' · toque no horário';times.innerHTML=t.map(x=>`<button class="opt" onclick="pick('hora','${x}',this)">${x}</button>`).join('')}
 function summary(){resumo.innerHTML=`<b>${sel.servico}</b><br>${sel.dia} às ${sel.hora}<br>Salon Cumprimento`}
-function finish(){if(!nome.value.trim()||fone.value.replace(/\D/g,'').length<10){alert('Coloque nome e WhatsApp');return}
-let codigo='SALON-'+Math.floor(100000+Math.random()*900000);let a=JSON.parse(localStorage.getItem('salonAg')||'[]');a.push({...sel,nome:nome.value,fone:fone.value,codigo});localStorage.setItem('salonAg',JSON.stringify(a));
-let msg=`Olá! Sou ${nome.value}. Quero agendar ${sel.servico} no ${sel.dia} às ${sel.hora}. Meu WhatsApp: ${fone.value}. Código do agendamento: ${codigo} (guarde para editar/cancelar)`;
-location='https://wa.me/5515997090907?text='+encodeURIComponent(msg)}
+const SALON_API='https://salon-cumprimento-api.joserobertoleitejunior.workers.dev';
+async function finish(){if(!nome.value.trim()||fone.value.replace(/\D/g,'').length<10){alert('Coloque nome e WhatsApp');return}
+let dados={...sel,nome:nome.value.trim(),fone:fone.value.trim()};let codigo=null,sincronizado=false;
+try{let r=await fetch(SALON_API+'/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(dados)});
+let j=await r.json();if(r.ok&&j.ok&&j.booking){codigo=j.booking.codigo;sincronizado=true;dados={...dados,id:codigo,codigo,_sid:j.booking.id,criadoEm:j.booking.criadoEm,status:j.booking.status}}}catch(e){}
+if(!codigo){codigo='SALON-'+Math.floor(100000+Math.random()*900000);dados={...dados,id:codigo,codigo}}
+let a=JSON.parse(localStorage.getItem('salonAg')||'[]');a=a.filter(x=>(x.codigo||x.id)!==codigo);a.push(dados);localStorage.setItem('salonAg',JSON.stringify(a));
+try{sessionStorage.setItem('salon-cred',JSON.stringify({fone:dados.fone,codigo}))}catch(e){}
+let msg=`Olá! Sou ${dados.nome}. Quero agendar ${sel.servico} no ${sel.dia} às ${sel.hora}. Meu WhatsApp: ${dados.fone}. Código do agendamento: ${codigo} (guarde para editar/cancelar)`;
+document.getElementById('confirmado-card').innerHTML='<b>'+sel.servico+'</b><br>'+sel.dia+' às '+sel.hora+'<br><br>Seu código<br><span style="font-size:34px;letter-spacing:.18em;font-weight:800">'+codigo+'</span>'+(sincronizado?'<br><small>✓ Salvo na loja: aparece no painel do dono.</small>':'<br><small>Sem conexão agora: ficou salvo neste aparelho. Confirma no WhatsApp abaixo.</small>');
+document.getElementById('confirmado-wa').href='https://wa.me/5515997090907?text='+encodeURIComponent(msg);
+go('confirmado')}
 function panel(){let a=JSON.parse(localStorage.getItem('salonAg')||'[]');panelEl=document.getElementById('panel');panelEl.innerHTML=a.length?a.map(x=>`<b>${x.nome}</b> · ${x.servico}<br>${x.dia} às ${x.hora}<hr>`).join(''):'Nenhum agendamento nesta prévia ainda.'}
 renderServices();
 </script>
@@ -419,9 +429,17 @@ var suppress=false, demo=false, view="mine", ponte="", unlocked={};
 function genCode(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",o="";try{var a=new Uint32Array(6);crypto.getRandomValues(a);for(var i=0;i<6;i++)o+=c[a[i]%c.length]}catch(e){for(var j=0;j<6;j++)o+=c[Math.floor(Math.random()*c.length)]}return o}
 function codeOf(b){return String((b&&(b.id||b.code||b.codigo))||"").trim().toUpperCase()}
 function ensureCodes(){var b=bookings(),ch=false;b.forEach(function(x){if(!codeOf(x)||/^N\d+$/.test(codeOf(x))){x.codigo=genCode();ch=true}});if(ch){suppress=true;save(K_BOOK,b);suppress=false}return b}
-var OWNER_PASS="loja123";
+var SALON_API="https://salon-cumprimento-api.joserobertoleitejunior.workers.dev";
+function apiPost(path,body){return fetch(SALON_API+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{status:r.status,j:j}})})}
+function serverToLocal(b){return{id:b.codigo,codigo:b.codigo,_sid:b.id,nome:b.nome,fone:b.fone,servico:b.servico,dia:b.dia,hora:b.hora,status:b.status,criadoEm:b.criadoEm,atualizadoEm:b.atualizadoEm}}
+function upsertLocal(b){var all=bookings().filter(function(x){return codeOf(x)!==String(b.codigo).toUpperCase()});all.push(serverToLocal(b));suppress=true;save(K_BOOK,all);suppress=false;return all.length-1}
+function adminPass(){try{return sessionStorage.getItem(CFG.slug+"-admin-pass")||""}catch(e){return""}}
+var lastAdminFetch=0,adminFetching=false;
+function refreshAdmin(force){var pass=adminPass();if(!pass||adminFetching)return;if(!force&&Date.now()-lastAdminFetch<10000)return;adminFetching=true;lastAdminFetch=Date.now();
+ apiPost("/api/admin/list",{pass:pass}).then(function(res){adminFetching=false;if(res.j&&res.j.ok){suppress=true;save(K_BOOK,res.j.bookings.map(serverToLocal));suppress=false;if(view==="admin"&&!demo)render()}}).catch(function(){adminFetching=false})}
+window.__salonOpenAdmin=function(){open(adminUnlocked()&&adminPass()?"admin":"admin-login");if(adminUnlocked())refreshAdmin(true)};
 function adminUnlocked(){try{return sessionStorage.getItem(CFG.slug+"-admin-ok")==="1"}catch(e){return false}}
-function lockAdmin(){try{sessionStorage.removeItem(CFG.slug+"-admin-ok")}catch(e){} demo=false}
+function lockAdmin(){try{sessionStorage.removeItem(CFG.slug+"-admin-ok");sessionStorage.removeItem(CFG.slug+"-admin-pass")}catch(e){} demo=false}
 function $(s,r){return (r||document).querySelector(s)}
 function esc(s){return String(s==null?"":s).replace(/[&<>\"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function load(k,d){try{var v=JSON.parse(localStorage.getItem(k)||"null");return v==null?d:v}catch(e){return d}}
@@ -482,7 +500,7 @@ function loginHTML(){
  +'<label>Código do '+ITEM+'</label><input id="vc-code" autocomplete="one-time-code" autocapitalize="characters" placeholder="Código recebido" style="text-transform:uppercase">'
  +'<button class="vc-btn" data-act="login">Ver meu '+ITEM+'</button>'
  +'<a class="vc-btn vc-wa vc-ponte" target="_blank" rel="noopener" href="https://wa.me/'+CFG.wa+'?text='+encodeURIComponent("Olá! Perdi o código do meu "+ITEM+", pode me ajudar?")+'">'+WA+'Perdi o código · falar com a loja</a>'
- +'<p class="vc-note">🔒 Só o número não mostra, não edita e não cancela nada: sem o código, ninguém de fora vê seu '+ITEM+'. Nesta prévia, os dados ficam neste aparelho; na entrega, sincroniza com a loja.</p></div>'
+ +'<p class="vc-note">🔒 Só o número não mostra, não edita e não cancela nada: sem o código, ninguém de fora vê seu '+ITEM+'. Sincronizado com a loja: confira de qualquer aparelho com seu WhatsApp + código.</p></div>'
  +'<button class="vc-btn ghost" data-act="admin">🔒 Área da loja · só o dono</button>';
 }
 function cardHTML(b,admin){
@@ -556,7 +574,7 @@ function adminLoginHTML(){
  +'<label>Senha da loja</label><input id="vc-owner-pass" type="password" autocomplete="current-password" placeholder="Senha do dono">'
  +'<button class="vc-btn" data-act="admin-login">Entrar no painel</button>'
  +'<button class="vc-btn ghost" data-act="back">Voltar</button>'
- +'<p class="vc-note">Cliente não vê esta área. Na entrega, a senha é trocada pela do dono e o painel sincroniza entre aparelhos.</p></div>';
+ +'<p class="vc-note">Cliente não vê esta área. A senha é conferida no servidor e o painel sincroniza entre aparelhos.</p></div>';
 }
 function adminHTML(){
  if(!adminUnlocked())return adminLoginHTML();
@@ -594,23 +612,32 @@ function adminHTML(){
   :'<p>Nenhum aviso ainda. Quando o cliente fizer, editar ou cancelar, aparece aqui.</p>')+'</div>';
  h+='<h3 style="font-size:21px;margin:18px 0 12px">Todos os '+ITEMS+'</h3>';
  h+=all.length?all.slice().reverse().map(function(b){return cardHTML(b,!demo)}).join("")
-  :'<div class="vc-card"><p>Nenhum '+ITEM+' ainda nesta prévia.</p></div>';
+  :'<div class="vc-card"><p>Nenhum '+ITEM+' ainda.</p></div>';
  h+='<button class="vc-btn ghost" data-act="demo">'+(demo?"Voltar aos dados reais":"Ver gráficos com exemplo")+'</button>'
   +'<button class="vc-btn ghost" data-act="admin-lock">🔒 Travar área da loja</button>'
    +'<button class="vc-btn ghost" data-act="back">Voltar para minha conta</button>'
-  +'<p class="vc-note">Nesta prévia os dados ficam neste aparelho. Na entrega ligamos o banco da loja: o cliente edita do celular dele e o aviso cai neste painel em tempo real, em qualquer aparelho.</p>';
+  +'<p class="vc-note">Sincronizado: agendamento feito no celular do cliente aparece neste painel em qualquer aparelho. Atualiza ao abrir e a cada poucos segundos.</p>';
  return h;
 }
 function render(){
  ensureCodes();body.innerHTML=view==="admin-login"?adminLoginHTML():view==="admin"?adminHTML():view.indexOf("unlock:")===0?unlockHTML(+view.split(":")[1],view.split(":")[2]):view.indexOf("edit:")===0?editHTML(+view.slice(5)):mineHTML();
  if(ponte&&view==="mine")body.insertAdjacentHTML("afterbegin",ponte);
- if(view==="admin"&&adminUnlocked()&&!demo){save(K_READ,Date.now());badge()}
+ if(view==="admin"&&adminUnlocked()&&!demo){save(K_READ,Date.now());badge();refreshAdmin(false)}
+}
+function syncUpdate(rec){
+ var payload={nome:rec.nome,servico:rec.servico,dia:rec.dia,hora:rec.hora,status:rec.status};
+ if(adminUnlocked()&&adminPass()){payload.pass=adminPass();payload.id=rec._sid||codeOf(rec);payload.fone=rec.fone;
+  apiPost("/api/admin/update",payload).then(function(res){if(res.j&&res.j.ok)upsertLocal(res.j.booking);else toast("Salvo aqui, mas não sincronizou. Confere a internet.")}).catch(function(){toast("Salvo aqui, mas não sincronizou. Confere a internet.")});return}
+ var cred=null;try{cred=JSON.parse(sessionStorage.getItem("salon-cred")||"null")}catch(e){}
+ if(cred&&cred.codigo){payload.fone=cred.fone;payload.codigo=cred.codigo;
+  apiPost("/api/bookings/update",payload).then(function(res){if(res.j&&res.j.ok)upsertLocal(res.j.booking);else toast("Salvo aqui, mas não sincronizou. Confere a internet.")}).catch(function(){toast("Salvo aqui, mas não sincronizou. Confere a internet.")})}
 }
 function update(i,fn,aviso){
  var b=bookings();if(!b[i])return;fn(b[i]);
  b[i].atualizadoEm=nowISO();
  b[i].historico=(b[i].historico||[]).concat([{quando:nowISO(),oQue:aviso}]);
  suppress=true;save(K_BOOK,b);suppress=false;
+ syncUpdate(b[i]);
  notify(aviso.indexOf("cancel")===0?"cancelado":aviso.indexOf("confirm")===0?"confirmado":"editado",
   aviso+": "+(b[i].nome||"cliente")+" · "+(b[i].servico||b[i].items||"")+(b[i].dia?" · "+fmtDate(b[i].dia):"")+(b[i].hora?" às "+b[i].hora:""));
 }
@@ -625,20 +652,39 @@ body.addEventListener("click",function(e){
   if(!cod0){toast("Coloca o código que você recebeu ao confirmar 🔒");return}
   var lk0=CFG.slug+"-login-tentativas",tent0={n:0,ate:0};try{tent0=JSON.parse(sessionStorage.getItem(lk0)||"null")||tent0}catch(e){}
   if(Date.now()<tent0.ate){toast("Muitas tentativas. Espera 10 minutos ou fala com a loja 🔒");return}
-  var achou=ensureCodes().map(norm).filter(function(b){return digits(b.fone)===digits(fone)&&String(b.id).toUpperCase()===cod0})[0];
-  if(!achou){tent0.n++;if(tent0.n>=5){tent0.ate=Date.now()+10*60*1000;tent0.n=0}try{sessionStorage.setItem(lk0,JSON.stringify(tent0))}catch(e){}toast("WhatsApp ou código não confere 🔒");return}
-  try{sessionStorage.removeItem(lk0)}catch(e){}
-  unlocked={};unlocked[achou.idx]=true;
-  save(K_USER,{provider:"whatsapp",nome:achou.nome||"",fone:fone});
-  toast("Pronto! Seu "+ITEM+" está aqui.");render();
+  toast("Conferindo…");
+  apiPost("/api/bookings/lookup",{fone:fone,codigo:cod0}).then(function(res){
+   if(res.j&&res.j.ok&&res.j.booking){
+    try{sessionStorage.removeItem(lk0)}catch(e){}
+    var idx=upsertLocal(res.j.booking);
+    try{sessionStorage.setItem("salon-cred",JSON.stringify({fone:fone,codigo:cod0}))}catch(e){}
+    unlocked={};unlocked[idx]=true;
+    save(K_USER,{provider:"whatsapp",nome:res.j.booking.nome||"",fone:fone});
+    toast("Pronto! Seu "+ITEM+" está aqui.");render();return;
+   }
+   var achou=ensureCodes().map(norm).filter(function(b){return digits(b.fone)===digits(fone)&&String(b.id).toUpperCase()===cod0})[0];
+   if(achou){try{sessionStorage.removeItem(lk0)}catch(e){}unlocked={};unlocked[achou.idx]=true;
+    save(K_USER,{provider:"whatsapp",nome:achou.nome||"",fone:fone});toast("Pronto! Seu "+ITEM+" está aqui.");render();return}
+   tent0.n++;if(tent0.n>=5){tent0.ate=Date.now()+10*60*1000;tent0.n=0}try{sessionStorage.setItem(lk0,JSON.stringify(tent0))}catch(e){}
+   toast((res.j&&res.j.error)||"WhatsApp ou código não confere 🔒");
+  }).catch(function(){
+   var achou=ensureCodes().map(norm).filter(function(b){return digits(b.fone)===digits(fone)&&String(b.id).toUpperCase()===cod0})[0];
+   if(achou){unlocked={};unlocked[achou.idx]=true;save(K_USER,{provider:"whatsapp",nome:achou.nome||"",fone:fone});toast("Sem internet: mostrando o salvo neste aparelho.");render();return}
+   toast("Sem conexão para conferir. Tenta de novo ou fala com a loja.");
+  });
  }
  else if(act==="logout"){unlocked={};try{localStorage.removeItem(K_USER)}catch(err){}render()}
  else if(act==="admin"){view=adminUnlocked()?"admin":"admin-login";render();panel.scrollTop=0;var op=$("#vc-owner-pass");if(op)op.focus()}
  else if(act==="admin-login"){
    var pass=(($("#vc-owner-pass")||{}).value||"").trim();
-   if(pass!==OWNER_PASS){toast("Senha errada. Área da loja continua travada 🔒");return}
-   try{sessionStorage.setItem(CFG.slug+"-admin-ok","1")}catch(err){}
-   view="admin";render();panel.scrollTop=0;toast("Painel da loja aberto ✓");
+   if(!pass){toast("Coloca a senha da loja 🔒");return}
+   toast("Abrindo painel…");
+   apiPost("/api/admin/list",{pass:pass}).then(function(res){
+    if(!(res.j&&res.j.ok)){toast("Senha errada. Área da loja continua travada 🔒");return}
+    try{sessionStorage.setItem(CFG.slug+"-admin-ok","1");sessionStorage.setItem(CFG.slug+"-admin-pass",pass)}catch(err){}
+    suppress=true;save(K_BOOK,res.j.bookings.map(serverToLocal));suppress=false;lastAdminFetch=Date.now();
+    view="admin";render();panel.scrollTop=0;toast("Painel da loja aberto ✓ sincronizado");
+   }).catch(function(){toast("Sem conexão para abrir o painel. Confere a internet.")});
  }
  else if(act==="admin-lock"){lockAdmin();view="mine";render();toast("Área da loja travada 🔒")}
  else if(act==="back"){view="mine";demo=false;render()}
